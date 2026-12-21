@@ -6,6 +6,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8532"],
       "port": 8532
+    },
+    {
+      "name": "mindspace-backend",
+      "runtimeExecutable": "D:\\MindSpaceAI\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "main:app", "--app-dir", "server", "--port", "8787"],
+      "port": 8787
     }
   ]
 }
