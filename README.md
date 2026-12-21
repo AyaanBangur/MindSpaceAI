@@ -39,7 +39,7 @@ line replacement; always points to 988/911 when it matters.
 index.html      home page + guide picker (6 guides, language + voice UI)
 about.html      mission, what this is/isn't
 resources.html  988, Crisis Text Line, how to help a friend
-guides.html     the guide picker as its own page
+
 history.html    locally-saved chat history (opt-in, browser-only)
 chat.html       conversation UI (calls the Python backend; see server/)
 assets/guides.js    shared guide roster (id/color/voice tuning/names/vibes)

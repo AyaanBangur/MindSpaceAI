@@ -249,7 +249,7 @@
         <h1 data-i18n="hero_h1">Someone To Talk To Before Things Become A Crisis.</h1>
         <p class="lede" data-i18n="hero_lede">A calm, anonymous space to say what's going on: no login, nothing saved, no pressure. This is a support tool, not a replacement for the people in your life or for professional care.</p>
         <div class="hero-ctas">
-          <a href="guides.html" class="btn btn-primary" data-i18n="cta_primary">Choose a guide →</a>
+          <a href="chat.html?guide=sol&lang=en" id="start-chat" class="btn btn-primary" data-i18n="cta_primary">Start talking →</a>
         </div>
         <div class="hero-tags">
           <span data-i18n="tag1">Anonymous</span><span data-i18n="tag2">Free</span><span data-i18n="tag3">No signup</span><span data-i18n="tag4">988 always available</span>
@@ -316,6 +316,7 @@ function applyLang(){
     note.textContent = t(currentLang, 'lang_beta_note');
   }
   langSelect.value = currentLang;
+  document.getElementById('start-chat').href = `chat.html?guide=${GUIDES[0].id}&lang=${currentLang}`;
   renderFloatingGuide();
 }
 
@@ -323,7 +324,7 @@ function applyLang(){
 const floatingWrap = document.getElementById('floating-guide');
 const floatingBubble = document.getElementById('floating-bubble');
 const floatingBtn = document.getElementById('floating-avatar-btn');
-const floatingGuideChoice = GUIDES[Math.floor(Math.random() * GUIDES.length)];
+const floatingGuideChoice = GUIDES[0];
 
 function renderFloatingGuide(){
   floatingBtn.innerHTML = window.MindspaceAvatar.render(floatingGuideChoice, 48, { bob:true });
@@ -331,7 +332,7 @@ function renderFloatingGuide(){
 }
 
 floatingBtn.addEventListener('click', ()=>{
-  window.location.href = 'guides.html';
+  window.location.href = `chat.html?guide=${floatingGuideChoice.id}&lang=${currentLang}`;
 });
 
 renderFloatingGuide();

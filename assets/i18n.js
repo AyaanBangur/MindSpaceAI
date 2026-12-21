@@ -47,7 +47,7 @@
       hi: 'जो हो रहा है उसे कहने के लिए एक शांत, गुमनाम जगह: कोई लॉगिन नहीं, कुछ भी सहेजा नहीं जाता, कोई दबाव नहीं। यह एक सहायता उपकरण है, आपके जीवन के लोगों या पेशेवर देखभाल का विकल्प नहीं।',
       zh: '一个安静、匿名的空间，让你说出正在经历的事：无需登录，不保存任何内容，没有压力。这是一个支持工具，不能替代你生活中的人或专业护理。',
     },
-    cta_primary: { en: 'Choose a guide →', es: 'Elegir una guía →', fr: 'Choisir un guide →', hi: 'एक गाइड चुनें →', zh: '选择一位向导 →' },
+    cta_primary: { en: 'Start talking →', es: 'Empezar a hablar →', fr: 'Commencer à parler →', hi: 'बात शुरू करें →', zh: '开始聊天 →' },
     cta_secondary: { en: 'How it works', es: 'Cómo funciona', fr: 'Comment ça marche', hi: 'यह कैसे काम करता है', zh: '工作原理' },
     tag1: { en: 'Anonymous', es: 'Anónimo', fr: 'Anonyme', hi: 'गुमनाम', zh: '匿名' },
     tag2: { en: 'Free', es: 'Gratis', fr: 'Gratuit', hi: 'मुफ़्त', zh: '免费' },
