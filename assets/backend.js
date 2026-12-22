@@ -6,30 +6,39 @@
 // POST each message to that server and return its response. See
 // server/README.md (or the root README) for how to run it.
 //
-// Both paths resolve the same shape: { reply: string|null, risk_flag: bool }
+// Both paths resolve the same shape: { status, reply: string|null, risk_flag: bool }
 (function () {
   const cfg = window.MINDSPACE_CONFIG || {};
   const BACKEND_URL = cfg.BACKEND_URL || 'http://localhost:8787';
 
-  async function sendToGuide(guideId, lang, history, message) {
+  // Always resolves to { status, reply, risk_flag } where status is one of
+  // ok | crisis | out_of_scope | unavailable. A network failure, timeout,
+  // 429 or 5xx is "unavailable" — NOT "crisis": the UI shows a calm retry
+  // plus 988/741741, never the suicide-risk panel, and never a made-up
+  // reply to a message the server did not screen.
+  //
+  // `chatId` is only meaningful when signed in: it names the saved chat this
+  // message continues (omit it to start a new one). The cookie is sent so the
+  // server can tell who is signed in; signed out, the server ignores it and
+  // stores nothing. A signed-in response also carries { saved, chatId }.
+  async function sendToGuide(guideId, lang, history, message, chatId) {
     try {
+      const payload = { guideId, lang, history, message };
+      if (chatId) payload.chatId = chatId;
       const res = await fetch(`${BACKEND_URL}/chat`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guideId, lang, history, message }),
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) {
-        // Fail closed toward safety, never toward a silent normal reply —
-        // see the "Known gaps" section of docs/RISK_DETECTION_SPEC.md.
-        return { reply: null, risk_flag: true, backend_error: true };
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.status) {
+        return { status: 'unavailable', reply: null, risk_flag: false };
       }
-      return res.json();
+      return data;
     } catch (err) {
-      // Server not running / unreachable. Same fail-closed rule applies:
-      // show the crisis panel rather than silently pretending nothing was
-      // typed, or worse, generating a fake normal-sounding reply.
       console.error('MindSpace backend unreachable:', err);
-      return { reply: null, risk_flag: true, backend_error: true };
+      return { status: 'unavailable', reply: null, risk_flag: false };
     }
   }
 

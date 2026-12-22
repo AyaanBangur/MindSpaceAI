@@ -1,0 +1,91 @@
+/* MindSpace — chat page layout with an optional sidebar of saved chats.
+   Signed out, the sidebar never shows and the page looks exactly as before. */
+
+.app{flex:1; display:flex; min-height:0; position:relative;}
+.app-main{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column;}
+
+.sidebar{
+  display:none; flex-direction:column; flex:none; width:280px; min-height:0;
+  background:rgba(255,255,255,.74); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-right:1px solid var(--line);
+}
+body.has-sidebar .sidebar{display:flex;}
+body.has-sidebar.sidebar-collapsed .sidebar{display:none;}
+.sidebar-toggle{display:none;}
+body.has-sidebar .sidebar-toggle{display:flex;}
+.scrim{display:none;}
+
+.sb-head{padding:14px 14px 8px;}
+.sb-new{
+  width:100%; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+  font:inherit; font-weight:600; font-size:14px; color:#fff; background:var(--grad);
+  border:0; border-radius:999px; padding:11px 16px; box-shadow:0 8px 18px -10px rgba(46,148,141,.9);
+}
+.sb-new:hover{filter:brightness(.97);}
+.sb-list{flex:1; overflow-y:auto; padding:4px 8px 12px;}
+.sb-group{font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--sand-dim); margin:14px 8px 4px;}
+.sb-empty, .sb-error{font-size:13px; color:var(--sand-dim); margin:18px 10px;}
+.sb-item{display:flex; align-items:center; gap:2px; border-radius:12px; position:relative;}
+.sb-item:hover, .sb-item:focus-within{background:rgba(63,182,174,.10);}
+.sb-item.active{background:rgba(63,182,174,.18);}
+.sb-open{
+  flex:1; min-width:0; text-align:left; cursor:pointer; font:inherit; font-size:14px; color:var(--sand);
+  background:transparent; border:0; padding:9px 10px; border-radius:12px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.sb-item.active .sb-open{font-weight:600;}
+.sb-tools{display:none; gap:2px; padding-right:4px; flex:none;}
+.sb-item:hover .sb-tools, .sb-item:focus-within .sb-tools, .sb-item.active .sb-tools{display:flex;}
+@media (hover:none){ .sb-tools{display:flex;} }
+.sb-tool{
+  width:28px; height:28px; border-radius:8px; border:0; background:transparent; cursor:pointer;
+  font-size:13px; color:var(--sand-dim); display:flex; align-items:center; justify-content:center;
+}
+.sb-tool:hover{background:rgba(31,59,62,.08); color:var(--sand);}
+.sb-rename{
+  flex:1; min-width:0; font:inherit; font-size:14px; color:var(--sand); background:var(--night-2);
+  border:1px solid var(--amber); border-radius:10px; padding:7px 9px; margin:2px;
+}
+.sb-foot{border-top:1px solid var(--line); padding:12px 14px; display:flex; flex-direction:column; gap:8px;}
+.sb-user{display:flex; align-items:center; gap:10px; min-width:0;}
+.sb-avatar{
+  flex:none; width:30px; height:30px; border-radius:50%; background:var(--grad); color:#fff;
+  font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; text-transform:uppercase;
+}
+.sb-name{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.sb-links{display:flex; gap:14px; flex-wrap:wrap;}
+.sb-link{font:inherit; font-size:12.5px; color:var(--sand-dim); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:2px;}
+.sb-link:hover{color:var(--sand);}
+.sb-new:focus-visible, .sb-open:focus-visible, .sb-tool:focus-visible, .sb-link:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+/* delete-account dialog */
+.sb-dialog{border:1px solid var(--line); border-radius:var(--radius); padding:22px; max-width:min(420px, 92vw); color:var(--sand); background:var(--night-2); box-shadow:0 30px 60px -20px rgba(31,59,62,.5);}
+.sb-dialog::backdrop{background:rgba(31,59,62,.45);}
+.sb-dialog h2{font-family:var(--font-display); font-weight:500; font-size:19px; margin:0 0 8px;}
+.sb-dialog p{font-size:14px; color:var(--sand-dim); margin:0 0 14px;}
+.sb-dialog input{width:100%; font:inherit; font-size:15px; padding:11px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--sand);}
+.sb-dialog input:focus-visible{outline:2px solid var(--amber); outline-offset:1px;}
+.sb-dialog .err{color:#B3261E; font-size:13px; min-height:18px; margin:8px 0 0;}
+.sb-dialog .row-btns{display:flex; gap:10px; justify-content:flex-end; margin-top:12px;}
+.sb-dialog button{font:inherit; font-weight:600; font-size:14px; padding:10px 18px; border-radius:999px; cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--sand);}
+.sb-dialog button.danger{background:#B3261E; border-color:#B3261E; color:#fff;}
+
+.thread.loading .row{animation:none;}
+.acct-nudge{align-self:flex-start; margin:2px 0 0 38px; font-size:12.5px; color:var(--sand-dim);}
+.acct-nudge a{color:var(--amber-deep); font-weight:600;}
+@media (max-width:480px){ .acct-nudge{margin-left:0;} }
+
+@media (max-width:820px){
+  .sidebar{
+    position:absolute; z-index:60; top:0; bottom:0; left:0; width:min(300px, 86vw);
+    transform:translateX(-100%); visibility:hidden;
+    transition:transform .22s ease, visibility .22s;
+    box-shadow:0 0 40px rgba(31,59,62,.25);
+  }
+  body.has-sidebar .sidebar, body.has-sidebar.sidebar-collapsed .sidebar{display:flex;}
+  body.sidebar-open .sidebar{transform:none; visibility:visible;}
+  body.sidebar-open .scrim{display:block; position:absolute; inset:0; z-index:55; background:rgba(31,59,62,.35);}
+}
+@media (prefers-reduced-motion: reduce){ .sidebar{transition:none;} }
+.sb-code{display:block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:clamp(15px,4vw,19px); letter-spacing:.05em; text-align:center; user-select:all; word-break:break-all; background:var(--night); border:1px dashed var(--amber); border-radius:12px; padding:14px 10px; margin:0 0 14px;}
+.sb-dialog .primary{background:var(--grad); color:#fff; border:0;}

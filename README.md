@@ -26,12 +26,16 @@ line replacement; always points to 988/911 when it matters.
   mock (`server/classifier.py`) whenever no `ANTHROPIC_API_KEY` is
   configured — fully demoable, no live model required, but you do need
   this server running (see "Running locally" below).
-- **Conversations are not saved.** No accounts, no resume-later feature —
-  each chat exists only in that browser tab, consistent with the
-  anonymity promise throughout the site. (The one exception: an explicit,
-  opt-in "save this chat" toggle in `chat.html` that stores a transcript
-  in that browser's `localStorage` only — see `assets/history.js` and
-  `history.html`. Nothing is ever sent to the backend to be stored.)
+- **Signed out, conversations are not saved.** Nobody needs an account to
+  talk: each chat exists only in that browser tab, and nothing is stored
+  on the server. (An explicit, opt-in "save this chat" toggle in
+  `chat.html` can keep a transcript in that browser's `localStorage` only —
+  see `assets/history.js` and `history.html`.)
+- **Optional accounts save chats.** A free account (username and password,
+  no email; a one-time recovery code resets a forgotten password) saves each chat to the server, names it automatically, and
+  lists it in a sidebar on `chat.html` so it can be reopened, renamed or
+  deleted. This stores people's conversations, so it needs its own review
+  before real users: see `docs/ACCOUNTS_SPEC.md`.
 
 ## Structure
 
@@ -41,12 +45,21 @@ about.html      mission, what this is/isn't
 resources.html  988, Crisis Text Line, how to help a friend
 
 history.html    locally-saved chat history (opt-in, browser-only)
-chat.html       conversation UI (calls the Python backend; see server/)
+account.html    log in / create a free account
+chat.html       conversation UI (calls the Python backend; see server/);
+                signed in, it gets a sidebar of saved chats
+assets/account.js, assets/chatlist.js, assets/chatlist.css, assets/i18n-account.js
+                account client, the saved-chats sidebar, its styles and strings
 assets/guides.js    shared guide roster (id/color/voice tuning/names/vibes)
 assets/avatar.js    animated SVG avatar renderer (blink/talk/idle-bob)
 assets/avatar.css   avatar animation styles
 assets/i18n.js      shared UI language dictionary (en/es/fr/hi/zh)
 assets/history.js   local-only (localStorage) opt-in chat history
+assets/richtext.js  safe formatter for the guide's replies (paragraphs, bold, short lists; HTML-escaped first)
+assets/toolkit.js   in-chat tap-based tools: mood check-in, breathing, 5-4-3-2-1 grounding, private
+                    writing prompts, thought untangler, little wins, this-or-that. All client-side, no
+                    AI call, nothing stored; en + es copy, other languages fall back to English
+assets/toolkit.css  styles for the toolkit
 assets/backend.js   thin chat client — POSTs every message to server/
 assets/config.example.js   copy to assets/config.js (gitignored) to override the backend URL
 server/main.py          FastAPI app — decides live vs. mock per request
@@ -54,6 +67,7 @@ server/classifier.py    local scripted mock (keyword classifier, risk-phrase net
 server/live_backend.py  live Claude-backed path (risk classifier + conversational persona)
 server/data/            mock reply pools / keyword lists / risk phrases, as JSON
 docs/RISK_DETECTION_SPEC.md        risk-detection spec — DRAFT, unreviewed
+server/tests/                       regression suite + JSONL corpus (see server/tests/README.md)
 mindspace_project_plan.md          original build plan
 ```
 
@@ -75,6 +89,18 @@ With no `ANTHROPIC_API_KEY` set, `/chat` runs the local scripted mock —
 safe for demos, no live model required. `chat.html` shows a note under the
 composer if it can't reach the server at all, or if it's reachable but
 running in mock mode.
+
+## Tests
+
+```
+cd server
+..\venv\Scripts\python.exe -m unittest discover -s tests -t .     # offline, ~1s
+..\venv\Scripts\python.exe tests/run_corpus.py --mode live         # spot check, uses the key in .env
+```
+
+The chat backend answers every message with one of six statuses: `ok`,
+`crisis`, `self_harm`, `third_party`, `out_of_scope`, `unavailable` (see
+`server/README.md`).
 
 ## Before deploying the real backend to real users
 

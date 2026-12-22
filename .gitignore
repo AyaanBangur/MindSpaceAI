@@ -9,3 +9,10 @@ __pycache__/
 server/.venv/
 server/venv/
 server/server.log
+
+# Accounts and saved chats: user data, never commit
+server/instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3

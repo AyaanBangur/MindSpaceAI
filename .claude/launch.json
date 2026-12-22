@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "mindspace-static",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8532"],
+      "runtimeExecutable": "D:\\MindSpaceAI\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["serve_static.py", "8532"],
       "port": 8532
     },
     {

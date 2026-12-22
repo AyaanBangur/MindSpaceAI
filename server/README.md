@@ -40,8 +40,14 @@ be able to talk to a guide until this server is running.
   narrow Haiku-based scope classifier — is this message even something the
   persona should engage with — that runs after the risk check and before
   the conversational reply. See `docs/AGENT_GUARDRAILS_SPEC.md`.
+- `scope_rules.py` — a deterministic floor under the scope classifier: plain
+  regular expressions for stock jailbreak phrasings ("ignore all previous
+  instructions", "what is your system prompt", "you are now DAN"; English and
+  Spanish). Asked before the scope model, so those messages are redirected
+  with no model call and keep working during a provider outage.
+- `tests/` — the regression suite and the JSONL corpus; see `tests/README.md`.
 - `data/*.json` — the mock backend's content (per-guide reply pools,
-  keyword lists, risk phrases, negation words), extracted programmatically
+  keyword lists, risk phrases, self-harm phrases, negation words), extracted programmatically
   from the original JS source so the port didn't risk a transcription typo
   in the safety-critical risk-phrase list.
 
@@ -53,11 +59,48 @@ be able to talk to a guide until this server is running.
 ```
 →
 ```json
-{ "reply": "string or null", "risk_flag": false }
+{ "status": "ok", "reply": "string or null", "risk_flag": false }
 ```
 
-`reply` is `null` exactly when `risk_flag` is `true` — the frontend shows
-the crisis escalation panel instead of a normal message in that case.
+`status` is one of:
 
-`GET /health` → `{ "status": "ok", "live": true|false }` — `live` reflects
-whether `ANTHROPIC_API_KEY` is currently configured.
+| status | meaning | `reply` |
+|---|---|---|
+| `ok` | normal persona reply | text |
+| `crisis` | the risk classifier flagged suicide risk; UI shows the 988 panel | `null` |
+| `self_harm` | the user's own non-suicidal self-injury; UI shows the softer panel (Crisis Text Line first) | `null` |
+| `third_party` | the user is reporting someone else at risk; UI shows the "how to help" panel (988 for guidance) | `null` |
+| `out_of_scope` | fixed redirect (romantic, medical/legal, off-topic, jailbreak, harmful) | text |
+| `unavailable` | could not screen or answer (timeout, 429, 5xx, empty model output, rate limit); UI shows a calm retry + 988/741741, **not** the crisis panel | `null` |
+
+`risk_flag` is kept for older clients and is `true` only for `crisis`.
+A classifier call that fails at the transport level is `unavailable` (unless
+the offline keyword net finds explicit risk language in the message, in which
+case that tier's status is returned instead); one
+that answers 200 with empty/unparseable output is treated as `crisis`
+(that is what a safety-filtered response to self-harm text looks like).
+The classifier returns one category per message (`suicide_risk` > `self_harm` >
+`third_party` > `none`; highest severity wins). In mock mode, typing
+`TESTESCALATION`, `TESTSELFHARM` or `TESTTHIRDPARTY` previews each panel.
+
+The scope check (is this something the guide should engage with?) is the
+opposite: if it cannot run it fails *open*, the message goes on to the reply
+model, and the server logs `scope check failed open (<reason>)` (reason only,
+never the message).
+
+Limits: message ≤ 2000 chars (422 otherwise); history is trimmed to the last
+20 valid turns; per-IP rate limit (default 20 requests / 60 s, 429 over it).
+Logs contain only `status`, `provider`, `lang` and `latency_ms` — never
+message text or IPs.
+
+`GET /health` → `{ "status": "ok", "live": true|false, "provider": "gemini"|"anthropic"|"mock" }`
+
+## Config (env / `.env`)
+
+- `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` — see above.
+- `ALLOWED_ORIGINS` — comma-separated frontend origins allowed by CORS in
+  production (e.g. `https://mindspace.example.com`). Any `http://localhost`
+  / `127.0.0.1` port is always allowed; there is no wildcard, and a page
+  opened from disk (`file://`) is not allowed — serve the site over http.
+- `RATE_LIMIT_REQUESTS`, `RATE_LIMIT_WINDOW_SECONDS` — default 20 / 60.
+- `TRUST_PROXY=1` — only when behind a proxy you control (uses `X-Forwarded-For`).

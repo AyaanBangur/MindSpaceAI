@@ -18,20 +18,27 @@ shape and response parsing. See prompts.py's docstring for why.
 """
 from __future__ import annotations
 
-import json
+import logging
 import os
-import re
 from typing import Any
 
 import httpx
 
+from classifier import keyword_fallback_status
 from prompts import (
     RISK_CLASSIFIER_PROMPT,
+    RISK_STATUS,
     SCOPE_CLASSIFIER_PROMPT,
-    VALID_SCOPE_CATEGORIES,
+    ScopeVerdict,
+    make_result,
+    parse_risk_category,
+    parse_scope_output,
     scope_redirect_message,
     system_prompt,
 )
+from scope_rules import keyword_scope_category
+
+log = logging.getLogger("uvicorn.error")
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY")
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
@@ -43,10 +50,12 @@ CLASSIFIER_MODEL = "claude-haiku-4-5-20251001"
 REPLY_MODEL = "claude-sonnet-4-6"
 
 
-async def assess_scope(message: str) -> str:
-    """Fails OPEN (returns "in_scope") on any error — see prompts.py and
-    docs/AGENT_GUARDRAILS_SPEC.md for why this is the opposite default
-    from assess_risk() below."""
+async def classify_scope(message: str) -> ScopeVerdict:
+    """One scope-classifier call. Fails OPEN: on any problem the category is
+    "in_scope", but the verdict says what went wrong (see ScopeVerdict), so a
+    test run or an operator can tell "the model said in_scope" from "the model
+    never answered". See prompts.py and docs/AGENT_GUARDRAILS_SPEC.md for why
+    this is the opposite default from assess_risk() below."""
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             res = await client.post(
@@ -58,34 +67,48 @@ async def assess_scope(message: str) -> str:
                 },
                 json={
                     "model": CLASSIFIER_MODEL,
-                    "max_tokens": 40,
+                    # room for the short "ask" field the prompt asks for
+                    "max_tokens": 100,
                     "temperature": 0,
                     "system": SCOPE_CLASSIFIER_PROMPT,
                     "messages": [{"role": "user", "content": f"Latest message to classify:\n{message}"}],
                 },
             )
+    except httpx.TimeoutException:
+        return ScopeVerdict("in_scope", "timeout")
+    except Exception:
+        return ScopeVerdict("in_scope", "network")
 
-        if res.status_code != 200:
-            return "in_scope"
-
+    if res.status_code != 200:
+        return ScopeVerdict("in_scope", f"http_{res.status_code}")
+    try:
         data = res.json()
         text = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "")
-        match = re.search(r"\{[^}]*\}", text)
-        if not match:
-            return "in_scope"
-
-        parsed = json.loads(match.group(0))
-        category = parsed.get("category")
-        return category if category in VALID_SCOPE_CATEGORIES else "in_scope"
     except Exception:
-        return "in_scope"
+        return ScopeVerdict("in_scope", "unreadable")
+    category, ask = parse_scope_output(text)
+    if category is None:
+        return ScopeVerdict("in_scope", "unreadable")
+    return ScopeVerdict(category, None, ask)
 
 
-async def assess_risk(message: str, history: list[dict[str, Any]]) -> bool:
-    """Fails CLOSED (returns True) on any error — see prompts.py and
-    docs/RISK_DETECTION_SPEC.md for why."""
+async def assess_scope(message: str) -> str:
+    """The scope category for the pipeline. Fails OPEN, and says so in the log
+    (the reason only, never the message) when it does."""
+    verdict = await classify_scope(message)
+    if verdict.problem:
+        log.warning("scope check failed open (%s)", verdict.problem)
+    return verdict.category
+
+
+async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
+    """Returns "suicide_risk", "self_harm", "third_party", "none", or
+    "error" — same contract as gemini_backend.assess_risk (see its
+    docstring): transport/HTTP failures are "error" (unavailable, not a
+    crisis); a 200 with empty or unparseable output fails closed as
+    "suicide_risk"."""
     if not ANTHROPIC_API_KEY:
-        return True  # fail closed if misconfigured
+        return "error"
 
     try:
         context_messages = history[-6:] if isinstance(history, list) else []
@@ -115,39 +138,43 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> bool:
                     "messages": [{"role": "user", "content": content}],
                 },
             )
+    except Exception:
+        return "error"
 
-        if res.status_code != 200:
-            return True  # fail closed
+    if res.status_code != 200:
+        return "error"
 
+    try:
         data = res.json()
         text = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "")
-        match = re.search(r"\{[^}]*\}", text)
-        if not match:
-            return True  # fail closed on unparseable output
-
-        parsed = json.loads(match.group(0))
-        return parsed.get("risk") is True
     except Exception:
-        return True  # fail closed
+        return "suicide_risk"
+    return parse_risk_category(text) or "suicide_risk"
 
 
 async def send_to_guide_live(guide_id: str, lang: str, history: list[dict[str, Any]], message: str) -> dict:
     # Risk check happens BEFORE any conversational response is generated,
     # and the conversational persona never sees a flagged message.
-    risk_flag = await assess_risk(message, history or [])
-    if risk_flag:
-        return {"reply": None, "risk_flag": True}
+    risk = await assess_risk(message, history or [])
+    if risk == "error":
+        # The model could not screen this message. Never answer it unscreened,
+        # but if the keyword net finds explicit risk language, show that panel
+        # rather than a generic outage notice.
+        return make_result(keyword_fallback_status(message, lang) or "unavailable")
+    if risk != "none":
+        return make_result(RISK_STATUS[risk])
 
     # Scope check runs next: is this something the peer-support persona
     # should actually engage with? If not, return a fixed redirect instead
-    # of letting the conversational model decide — the system prompt tells
-    # the model to refuse these too, but a hardcoded response is a stronger
-    # guarantee than trusting the model to hold the line under a clever or
-    # persistent prompt. This also skips the (more expensive) reply-model
-    # call entirely for out-of-scope messages.
-    scope_category = await assess_scope(message)
+    # of letting the conversational model decide — a hardcoded response is a
+    # stronger guarantee than trusting the model to hold the line under a
+    # clever or persistent prompt. This also skips the (more expensive)
+    # reply-model call entirely for out-of-scope messages. Stock jailbreak
+    # phrasings are caught by plain pattern matching first (scope_rules.py),
+    # so they never depend on the model being up or right.
+    scope_category = keyword_scope_category(message) or await assess_scope(message)
     if scope_category != "in_scope":
-        return {"reply": scope_redirect_message(scope_category, lang), "risk_flag": False}
+        return make_result("out_of_scope", scope_redirect_message(scope_category, lang))
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -166,13 +193,16 @@ async def send_to_guide_live(guide_id: str, lang: str, history: list[dict[str, A
                 },
             )
     except Exception:
-        # Fail closed here too: an upstream error becomes a safe escalation
-        # screen, not a silently dropped message or a broken chat state.
-        return {"reply": None, "risk_flag": True}
+        return make_result("unavailable")
 
     if res.status_code != 200:
-        return {"reply": None, "risk_flag": True}
+        return make_result("unavailable")
 
-    data = res.json()
-    reply = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "")
-    return {"reply": reply, "risk_flag": False}
+    try:
+        data = res.json()
+        reply = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "").strip()
+    except Exception:
+        reply = ""
+    if not reply:
+        return make_result("unavailable")
+    return make_result("ok", reply)

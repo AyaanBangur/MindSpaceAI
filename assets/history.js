@@ -1,7 +1,7 @@
 // MindSpace — optional, on-device-only chat history.
 //
-// This is NOT an account system. There is no login and nothing is ever
-// sent to a server. When a user opts in (via the save toggle in chat.html),
+// This is the on-device history, separate from MindSpace accounts (see
+// assets/account.js). Nothing here is ever sent to a server. When a user opts in (via the save toggle in chat.html),
 // the conversation is written to this browser's localStorage only, so they
 // can look back at their own progress later. Deleting a chat, or clearing
 // all history, removes it permanently — nothing to recover, because

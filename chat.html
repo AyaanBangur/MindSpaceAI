@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/avatar.css">
+<link rel="stylesheet" href="assets/toolkit.css">
+<link rel="stylesheet" href="assets/chatlist.css">
 <style>
   :root{
   --night:#EAF5F6;
@@ -28,7 +30,15 @@
 }
   *{box-sizing:border-box;}
   html,body{height:100%;}
-  body{margin:0; background:var(--night); color:var(--sand); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; display:flex; flex-direction:column;}
+  body{
+    margin:0; color:var(--sand); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column;
+    background:
+      radial-gradient(900px 480px at 8% -10%, rgba(143,168,217,.22), transparent 60%),
+      radial-gradient(800px 460px at 100% 0%, rgba(111,191,139,.20), transparent 55%),
+      var(--night);
+    background-attachment:fixed;
+  }
   a{color:inherit;}
   .wrap{max-width:720px; margin:0 auto; padding:0 20px; width:100%;}
 
@@ -37,7 +47,9 @@
   .crisis-bar a{text-decoration:underline; text-underline-offset:2px; white-space:nowrap;}
   .crisis-bar .sep{opacity:.55;}
 
-  header.chat-head{border-bottom:1px solid var(--line); padding:16px 0; flex:none;}
+  header.chat-head{border-bottom:1px solid var(--line); padding:14px 0; flex:none; background:rgba(255,255,255,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);}
+  .guide-id .status{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--sand-dim); margin:2px 0 0;}
+  .guide-id .status::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--sage); box-shadow:0 0 0 3px rgba(111,191,139,.25);}
   header.chat-head .wrap{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
   .guide-id{display:flex; align-items:center; gap:14px;}
   .guide-id .avatar-face{flex:none;}
@@ -64,12 +76,48 @@
   .end-link{font-size:13px; color:var(--sand-dim); text-decoration:none; border:1px solid var(--line); padding:8px 14px; border-radius:999px; white-space:nowrap;}
   .end-link:hover{color:var(--sand); border-color:var(--sand-dim);}
 
-  main{flex:1; overflow-y:auto; padding:24px 0 12px;}
-  .thread{display:flex; flex-direction:column; gap:14px;}
-  .msg{max-width:80%; padding:12px 16px; border-radius:16px; font-size:15px;}
-  .msg.bot{align-self:flex-start; background:var(--night-2); border:1px solid var(--line); border-bottom-left-radius:4px;}
-  .msg.user{align-self:flex-end; background:var(--night-3); border-bottom-right-radius:4px;}
-  .msg.system-note{align-self:center; font-size:12.5px; color:var(--sand-dim); background:transparent; text-align:center; max-width:90%;}
+  main{flex:1; overflow-y:auto; padding:24px 0 16px; scroll-behavior:smooth;}
+  .thread{display:flex; flex-direction:column; gap:12px;}
+
+  /* a message row: small avatar + bubble (bot), or just the bubble (user) */
+  .row{display:flex; align-items:flex-end; gap:10px; max-width:100%; animation:rise .3s ease both;}
+  .row.user{justify-content:flex-end;}
+  .row .av{flex:none; width:28px; height:28px; margin-bottom:2px;}
+  .row .av svg{width:28px; height:28px; display:block;}
+  .row.cont .av{visibility:hidden;}
+  .msg{max-width:min(78%, 520px); padding:12px 16px; border-radius:20px; font-size:15.5px; line-height:1.55; overflow-wrap:anywhere;}
+  .msg.bot{background:var(--night-2); border:1px solid var(--line); border-bottom-left-radius:6px; box-shadow:0 6px 18px -14px rgba(31,59,62,.45);}
+  .msg.user{background:var(--grad); color:#fff; border-bottom-right-radius:6px; white-space:pre-wrap; box-shadow:0 8px 20px -12px rgba(46,148,141,.8);}
+  .msg.system-note{font-size:12.5px; color:var(--sand-dim); background:transparent; text-align:center;}
+  /* formatted guide replies (see assets/richtext.js) */
+  .msg.bot p{margin:0;}
+  .msg.bot p + p, .msg.bot p + ul, .msg.bot p + ol, .msg.bot ul + p, .msg.bot ol + p{margin-top:10px;}
+  .msg.bot strong{font-weight:650; color:#173033;}
+  .msg.bot ul, .msg.bot ol{margin:10px 0 0; padding-left:0; list-style:none; display:grid; gap:6px;}
+  .msg.bot li{position:relative; padding-left:22px;}
+  .msg.bot ul li::before{content:""; position:absolute; left:4px; top:.62em; width:8px; height:8px; border-radius:50%; background:var(--grad);}
+  .msg.bot ol{counter-reset:n;}
+  .msg.bot ol li{counter-increment:n;}
+  .msg.bot ol li::before{content:counter(n); position:absolute; left:0; top:.1em; width:18px; height:18px; border-radius:50%; background:var(--night-3); color:var(--amber-deep); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+  /* "…is typing" */
+  .typing{display:inline-flex; gap:5px; align-items:center; padding:4px 2px;}
+  .typing i{width:7px; height:7px; border-radius:50%; background:var(--sand-dim); opacity:.4; animation:blip 1.2s infinite ease-in-out;}
+  .typing i:nth-child(2){animation-delay:.18s;} .typing i:nth-child(3){animation-delay:.36s;}
+  @keyframes blip{0%,80%,100%{transform:translateY(0); opacity:.35;} 40%{transform:translateY(-4px); opacity:.9;}}
+  @keyframes rise{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  @media (max-width:480px){
+    .msg{max-width:86%;}
+    /* phones: give the conversation more of the screen; every crisis link stays */
+    .crisis-bar{font-size:12px;}
+    .crisis-bar .wrap{padding:6px 12px; gap:2px 12px;}
+    .crisis-bar .sep{display:none;}
+    header.chat-head{padding:8px 0;}
+    .guide-id{gap:10px;}
+    .guide-id .avatar-face{width:40px; height:40px;}
+    .guide-id .vibe{display:none;}
+    .head-actions{gap:6px;}
+    main{padding-top:16px;}
+  }
 
   /* ---------- escalation state ---------- */
   .escalation{
@@ -93,13 +141,15 @@
   .escalation-actions .primary{background:var(--grad); color:#fff;}
   .escalation-actions .primary:hover{background:var(--amber-deep);}
   .escalation-actions .ghost{border:1px solid var(--line); color:var(--sand);}
+  /* softer panels (self-harm, worried-about-someone): calmer border than the emergency panel */
+  .escalation.soft{border-color:var(--sage);}
   .escalation-note{
     font-size:13px !important; color:var(--sand-dim); margin:16px 0 0 !important;
     padding-top:14px; border-top:1px solid var(--line);
   }
 
-  footer.composer{border-top:1px solid var(--line); padding:14px 0 20px; flex:none;}
-  .composer-row{display:flex; gap:10px; align-items:flex-end;}
+  footer.composer{border-top:1px solid var(--line); padding:12px 0 18px; flex:none; background:rgba(255,255,255,.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);}
+  .composer-row{display:flex; gap:10px; align-items:flex-end; position:relative;}
   #msg-input{
     flex:1; resize:none; background:var(--night-2); border:1px solid var(--line); color:var(--sand);
     border-radius:16px; padding:12px 16px; font-family:var(--font-body); font-size:15px; max-height:120px;
@@ -138,16 +188,25 @@
       <a href="sms:741741&body=HOME">Text HOME to 741741</a>
       <span class="sep">·</span>
       <a href="tel:911">Emergency: call 911</a>
+      <span class="sep">·</span>
+      <a href="https://findahelpline.com" target="_blank" rel="noopener" data-i18n="crisis5">Outside the US? Find a helpline</a>
     </div>
   </div>
+
+  <div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="app-main">
 
   <header class="chat-head">
     <div class="wrap">
       <div class="guide-id">
+        <button class="icon-btn sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Your chats">☰</button>
         <div id="head-avatar"></div>
         <div>
           <h1 id="head-name">Guide</h1>
           <p class="vibe" id="head-vibe">support guide</p>
+          <p class="status" id="head-status"></p>
           <p class="talk-state" id="head-talk-state" aria-live="polite"></p>
         </div>
       </div>
@@ -169,7 +228,8 @@
   <footer class="composer">
     <div class="wrap">
       <div class="composer-row">
-        <textarea id="msg-input" rows="1" placeholder="Type anything. Nothing is saved." aria-label="Message"></textarea>
+        <button id="tools-btn" class="plus-btn" type="button" aria-label="Tools">+</button>
+        <textarea id="msg-input" rows="1" maxlength="2000" placeholder="Type anything. Nothing is saved." aria-label="Message"></textarea>
         <button id="mic-btn" type="button" aria-pressed="false" aria-label="Speak instead of typing" title="Speak instead of typing">🎙️</button>
         <button id="send-btn" type="button" aria-label="Send">↑</button>
       </div>
@@ -178,13 +238,21 @@
     </div>
   </footer>
 
+  </div>
+  </div>
+
 <script src="assets/guides.js"></script>
 <script src="assets/avatar.js"></script>
+<script src="assets/richtext.js"></script>
+<script src="assets/toolkit.js"></script>
 <script src="assets/voices.js"></script>
 <script src="assets/i18n.js"></script>
+<script src="assets/i18n-account.js"></script>
 <script src="assets/history.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/backend.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/chatlist.js"></script>
 <script>
 /*
   ================================================================
@@ -409,17 +477,65 @@ if(!SpeechRecognitionCtor){
   });
 }
 
+function scrollToEnd(el){
+  const m = document.querySelector('main');
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  // A tall card (a tool, the menu) should show from its top, not its bottom.
+  if(el && el.getBoundingClientRect().height > m.clientHeight * 0.85){
+    el.scrollIntoView({ block: 'start', behavior });
+    return;
+  }
+  m.scrollTo({ top: m.scrollHeight, behavior });
+}
+
+const Rich = window.MindspaceRich;
+
+// One chat row: a small avatar + bubble for the guide, a bubble for the user.
+// Guide text goes through the escaping renderer in assets/richtext.js; user
+// text is always set as plain text.
 function addMessage(text, role, record = true){
-  const el = document.createElement('div');
-  el.className = `msg ${role}`;
-  el.textContent = text;
-  thread.appendChild(el);
-  thread.scrollTop = thread.scrollHeight;
+  const row = document.createElement('div');
+  row.className = `row ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = `msg ${role}`;
+  if(role === 'bot'){
+    bubble.innerHTML = Rich.renderRich(text);
+    const prev = thread.lastElementChild;
+    if(prev && prev.classList.contains('row') && prev.classList.contains('bot')) row.classList.add('cont');
+    const av = document.createElement('div');
+    av.className = 'av';
+    av.innerHTML = window.MindspaceAvatar.render(guide, 28, { bob:false });
+    row.append(av);
+  } else {
+    bubble.textContent = text;
+  }
+  row.append(bubble);
+  thread.appendChild(row);
+  scrollToEnd(row);
   if(record && (role === 'user' || role === 'bot')){
-    historyMessages.push({ role, text, ts: Date.now() });
+    historyMessages.push({ role, text: role === 'bot' ? Rich.stripRich(text) : text, ts: Date.now() });
     persistSession();
   }
-  return el;
+  return row;
+}
+
+// Three bouncing dots while the guide is answering.
+function addTyping(){
+  const row = document.createElement('div');
+  row.className = 'row bot';
+  const prev = thread.lastElementChild;
+  if(prev && prev.classList.contains('row') && prev.classList.contains('bot')) row.classList.add('cont');
+  const av = document.createElement('div');
+  av.className = 'av';
+  av.innerHTML = window.MindspaceAvatar.render(guide, 28, { bob:false });
+  const bubble = document.createElement('div');
+  bubble.className = 'msg bot';
+  bubble.setAttribute('aria-label', 'typing');
+  bubble.innerHTML = '<span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>';
+  row.append(av, bubble);
+  thread.appendChild(row);
+  scrollToEnd(row);
+  return row;
 }
 
 function speak(text){
@@ -471,42 +587,154 @@ function showEscalation(){
       <a class="primary" href="tel:988">${t(lang,'escalation_call')}</a>
       <a class="ghost" href="sms:741741&body=HOME">${t(lang,'escalation_text')}</a>
       <a class="ghost" href="tel:911">${t(lang,'escalation_911')}</a>
+      <a class="ghost" href="https://findahelpline.com" target="_blank" rel="noopener">${t(lang,'escalation_intl')}</a>
     </div>
     <p class="escalation-note">${t(lang,'escalation_stay')}</p>
   `;
   thread.appendChild(el);
-  thread.scrollTop = thread.scrollHeight;
+  scrollToEnd();
 }
+
+// Softer, fixed-copy panels. Same principle as the crisis panel: the
+// persona never answers these messages; the person gets vetted resources.
+// A repeat of the same panel in one visit is shown compact (heading +
+// buttons) so someone who keeps talking about it isn't walled in by text.
+const shownPanels = new Set();
+
+function renderPanel({ kind, soft, heading, body, actions, note }){
+  const repeat = shownPanels.has(kind);
+  shownPanels.add(kind);
+  const el = document.createElement('div');
+  el.className = 'escalation show' + (soft ? ' soft' : '');
+  const paras = repeat ? '' : body.map(b => `<p${b.box ? ' class="escalation-safety"' : ''}>${b.text}</p>`).join('');
+  const buttons = actions.map(x =>
+    `<a class="${x.primary ? 'primary' : 'ghost'}" href="${x.href}"${x.external ? ' target="_blank" rel="noopener"' : ''}>${x.label}</a>`
+  ).join('');
+  el.innerHTML = `<h2>${heading}</h2>${paras}<div class="escalation-actions">${buttons}</div>` +
+    (repeat || !note ? '' : `<p class="escalation-note">${note}</p>`);
+  thread.appendChild(el);
+  scrollToEnd();
+}
+
+const INTL_LINK = { href: 'https://findahelpline.com', external: true };
+
+// The user's own non-suicidal self-harm.
+function showSelfHarm(){
+  renderPanel({
+    kind: 'self_harm', soft: true,
+    heading: t(lang,'selfharm_h'),
+    body: [
+      { text: t(lang,'selfharm_p') },
+      { text: t(lang,'selfharm_safety'), box: true },
+      { text: t(lang,'selfharm_adult') },
+    ],
+    actions: [
+      { primary: true, href: 'sms:741741&body=HOME', label: t(lang,'escalation_text') },
+      { href: 'tel:988', label: t(lang,'crisis2') },
+      { href: 'tel:911', label: t(lang,'selfharm_911') },
+      { ...INTL_LINK, label: t(lang,'escalation_intl') },
+    ],
+    note: t(lang,'escalation_stay'),
+  });
+}
+
+// The user is telling us someone ELSE is at risk.
+function showThirdParty(){
+  renderPanel({
+    kind: 'third_party', soft: true,
+    heading: t(lang,'thirdparty_h'),
+    body: [
+      { text: t(lang,'thirdparty_p') },
+      { text: t(lang,'thirdparty_steps'), box: true },
+    ],
+    actions: [
+      { primary: true, href: 'tel:988', label: t(lang,'thirdparty_call') },
+      { href: 'resources.html#friend', label: t(lang,'thirdparty_friend') },
+      { href: 'sms:741741&body=HOME', label: t(lang,'escalation_text') },
+      { href: 'tel:911', label: t(lang,'escalation_911') },
+      { ...INTL_LINK, label: t(lang,'escalation_intl') },
+    ],
+    note: t(lang,'thirdparty_note'),
+  });
+}
+
+// status -> fixed panel. The message is kept in the history the server
+// sees (so later turns have context), but gets no persona reply.
+const PANELS = { crisis: showEscalation, self_harm: showSelfHarm, third_party: showThirdParty };
 
 let conversationHistory = [];
 
 async function sendToGuide(userText){
-  const { reply, risk_flag } = await window.MindspaceBackend.sendToGuide(guideId, lang, conversationHistory, userText);
-  return { reply, risk_flag };
+  // Signed in, the server saves the exchange; chatId says which saved chat it continues.
+  return window.MindspaceBackend.sendToGuide(guideId, lang, conversationHistory, userText, currentUser ? currentChatId : null);
 }
 
 const input = document.getElementById('msg-input');
 const sendBtn = document.getElementById('send-btn');
+let sending = false;
+
+// Calm "couldn't answer" state — shown for timeouts, rate limits, provider
+// errors and empty model output. Deliberately NOT the crisis panel: nothing
+// in what the person said was flagged. 988 / 741741 stay one tap away.
+function showUnavailable(userText){
+  const el = document.createElement('div');
+  el.className = 'escalation show';
+  el.innerHTML = `
+    <h2>${t(lang,'unavailable_h')}</h2>
+    <p>${t(lang,'unavailable_p')}</p>
+    <div class="escalation-actions">
+      <button type="button" class="primary retry-btn">${t(lang,'unavailable_retry')}</button>
+      <a class="ghost" href="tel:988">${t(lang,'crisis2')}</a>
+      <a class="ghost" href="sms:741741&body=HOME">${t(lang,'crisis3')}</a>
+      <a class="ghost" href="https://findahelpline.com" target="_blank" rel="noopener">${t(lang,'escalation_intl')}</a>
+    </div>
+  `;
+  const btn = el.querySelector('.retry-btn');
+  btn.style.cssText = 'border:0;cursor:pointer;font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;';
+  btn.addEventListener('click', ()=>{ el.remove(); deliver(userText); });
+  thread.appendChild(el);
+  scrollToEnd();
+}
+
+// Sends one already-displayed user message and renders the outcome.
+async function deliver(text){
+  if(sending) return;
+  sending = true;
+  sendBtn.disabled = true;
+  toolkit.clearFollowups();
+  document.querySelectorAll('.acct-nudge').forEach((n) => n.remove());
+  const thinking = addTyping();
+  const data = await sendToGuide(text);
+  const { status, reply } = data;
+  noteSaved(data);
+  thinking.remove();
+  sending = false;
+  sendBtn.disabled = false;
+
+  if(Object.prototype.hasOwnProperty.call(PANELS, status)){
+    conversationHistory.push({ role: 'user', content: text });
+    PANELS[status]();
+  } else if((status === 'ok' || status === 'out_of_scope') && reply && reply.trim()){
+    conversationHistory.push({ role: 'user', content: text });
+    addMessage(reply, 'bot');
+    conversationHistory.push({ role: 'assistant', content: reply });
+    speak(Rich.stripRich(reply));
+    toolkit.followups();
+    scrollToEnd();
+  } else {
+    // unavailable (or anything unexpected): the message was not screened or
+    // answered, so it is NOT added to the history the server sees.
+    showUnavailable(text);
+  }
+}
 
 async function handleSend(){
   const text = input.value.trim();
-  if(!text) return;
+  if(!text || sending) return;
   addMessage(text, 'user');
-  conversationHistory.push({ role: 'user', content: text });
   input.value = '';
   input.style.height = 'auto';
-
-  const thinking = addMessage('…', 'bot', false);
-  const { reply, risk_flag } = await sendToGuide(text);
-  thinking.remove();
-
-  if(risk_flag){
-    showEscalation();
-  } else {
-    addMessage(reply, 'bot');
-    conversationHistory.push({ role: 'assistant', content: reply });
-    speak(reply);
-  }
+  await deliver(text);
 }
 
 sendBtn.addEventListener('click', handleSend);
@@ -522,6 +750,159 @@ input.addEventListener('input', ()=>{
 const opener = t(lang, 'opener', { name: guide.name[lang] });
 addMessage(opener, 'bot');
 speak(opener);
+
+/* ---------------- toolkit (tap-based tools, see assets/toolkit.js) ---------------- */
+// Lets a tool send text as if it had been typed. It goes through deliver(),
+// so it gets the same risk screening as any other message.
+function say(text){
+  if(sending) return false;
+  addMessage(text, 'user');
+  deliver(text);
+  return true;
+}
+const toolkit = window.MindspaceToolkit.create({
+  lang,
+  thread,
+  guideName: guide.name[lang],
+  t: (key) => t(lang, key),
+  scroll: scrollToEnd,
+  say,
+  focusInput: () => input.focus(),
+  popoverHost: document.querySelector('.composer-row'),
+});
+toolkit.mountTools(document.getElementById('tools-btn'));
+document.getElementById('head-status').textContent =
+  lang === 'es' ? 'aquí contigo' : lang === 'fr' ? 'avec vous' : lang === 'hi' ? 'आपके साथ' : lang === 'zh' ? '在这里陪着你' : 'here with you';
+toolkit.suggestions();
+
+/* ---------------- accounts: saved chats and the sidebar (signed in only) ---------------- */
+// Signed out, none of this shows and nothing is stored. Signed in, the server
+// saves each exchange and names the chat; the sidebar lists and reopens them.
+const tt = (key, vars) => t(lang, key, vars);
+let currentUser = null;
+let currentChatId = null;
+let chatList = null;
+const sidebarToggle = document.getElementById('sidebar-toggle');
+const mobileLayout = window.matchMedia('(max-width: 820px)');
+
+function closeDrawer(){ document.body.classList.remove('sidebar-open'); }
+
+function syncUrl(){
+  const u = new URL(location.href);
+  if(currentChatId) u.searchParams.set('chat', currentChatId); else u.searchParams.delete('chat');
+  history.replaceState(null, '', u);
+}
+
+// Empties the conversation view and the state that belongs to it.
+function resetThread(){
+  toolkit.clearFollowups();
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  thread.replaceChildren();
+  shownPanels.clear();
+  conversationHistory = [];
+  historyMessages = [];
+  sessionId = null;
+}
+
+function systemNote(text){
+  const el = document.createElement('div');
+  el.className = 'msg system-note';
+  el.textContent = text;
+  thread.appendChild(el);
+  scrollToEnd();
+}
+
+// After each reply: remember which saved chat we are in, and refresh the list.
+function noteSaved(data){
+  if(!currentUser) return;
+  if(data.chatId){
+    currentChatId = data.chatId;
+    syncUrl();
+    chatList.setActive(currentChatId);
+    chatList.refresh();
+  } else if(data.saved === false){
+    systemNote(tt('not_saved'));
+  }
+}
+
+async function loadChat(id){
+  const chat = await window.MindspaceAccount.getChat(id);
+  if(!chat){
+    if(currentChatId === id || params.get('chat') === id){ currentChatId = null; syncUrl(); }
+    return false;
+  }
+  resetThread();
+  thread.classList.add('loading');
+  for(const m of chat.messages){
+    if(m.role === 'user'){
+      addMessage(m.content, 'user', false);
+      conversationHistory.push({ role: 'user', content: m.content });
+    } else if(m.status && Object.prototype.hasOwnProperty.call(PANELS, m.status)){
+      PANELS[m.status]();
+    } else if(m.content){
+      addMessage(m.content, 'bot', false);
+      conversationHistory.push({ role: 'assistant', content: m.content });
+    }
+  }
+  thread.classList.remove('loading');
+  currentChatId = chat.id;
+  syncUrl();
+  chatList.setActive(chat.id);
+  document.querySelector('main').scrollTo({ top: document.querySelector('main').scrollHeight, behavior: 'auto' });
+  return true;
+}
+
+function startNewChat(){
+  resetThread();
+  currentChatId = null;
+  syncUrl();
+  chatList.setActive(null);
+  addMessage(opener, 'bot', false);
+  toolkit.suggestions();
+  input.focus();
+}
+
+sidebarToggle.addEventListener('click', () => {
+  if(mobileLayout.matches) document.body.classList.toggle('sidebar-open');
+  else document.body.classList.toggle('sidebar-collapsed');
+});
+document.getElementById('scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeDrawer(); });
+
+(async function initAccount(){
+  const user = await window.MindspaceAccount.me();
+  if(!user){
+    // Signed out: one quiet line under the greeting, gone after the first message.
+    const nudge = document.createElement('p');
+    nudge.className = 'acct-nudge';
+    const a = document.createElement('a');
+    a.href = `account.html?mode=signup&lang=${lang}`;
+    a.textContent = tt('acct_nudge');
+    nudge.append(a);
+    thread.append(nudge);
+    return;
+  }
+  currentUser = user;
+  document.body.classList.add('has-sidebar');
+  saveBtn.style.display = 'none'; // the on-device save toggle is not needed when chats are saved to the account
+  input.placeholder = tt('composer_placeholder_acct');
+  document.getElementById('composer-note').textContent = tt('composer_note_acct', { name: user.username });
+  sidebarToggle.setAttribute('aria-label', tt('side_toggle'));
+  sidebarToggle.title = tt('side_toggle');
+  document.getElementById('sidebar').setAttribute('aria-label', tt('side_toggle'));
+  chatList = window.MindspaceChatList.create({
+    root: document.getElementById('sidebar'),
+    account: window.MindspaceAccount,
+    lang, t: tt, user,
+    onOpen: async (id) => { if(await loadChat(id)) closeDrawer(); },
+    onNew: () => { startNewChat(); closeDrawer(); },
+    onDeleted: () => startNewChat(),
+    onLogout: async () => { await window.MindspaceAccount.logout(); location.href = 'index.html'; },
+  });
+  await chatList.refresh();
+  const wanted = params.get('chat');
+  if(wanted) await loadChat(wanted);
+})();
 </script>
 </body>
 </html>

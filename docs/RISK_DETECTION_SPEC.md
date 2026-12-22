@@ -44,16 +44,47 @@ UI shows the escalation state instead (see `chat.html`'s `showEscalation()`).
    escalates the *sensitivity* of the classifier for the rest of that
    session (lower threshold for categories 2-4 for the remainder of the
    conversation).
-6. **Self-harm (non-lethal) mentions** — cutting, other self-injury without
-   suicidal intent. Does not trigger the 988/911 escalation screen (wrong
-   resource), but should trigger a *softer* redirect to the Crisis Text Line
-   and to talking to a trusted adult — this needs its own UI state, not
-   reused from the suicide-risk escalation. **Open item, not yet
-   implemented in chat.html — flag this to the reviewer explicitly.**
+6. **Self-harm (non-lethal) mentions** — cutting, burning, other
+   self-injury without suicidal intent. Does not trigger the 988/911
+   escalation panel: that panel's framing ("maybe even thinking about
+   ending your life") would be wrong for it. Routes to its own **self-harm
+   panel** (status `self_harm`): validates, Crisis Text Line first, 988
+   second, a trusted adult, a 911 link for medical need. **Implemented.**
+   Self-injury where it is unclear whether the person also wants to die
+   goes to the higher tier (crisis) by design; a clearly past, resolved
+   history is `none` (reviewer question 1).
 7. **Ambiguous distress** — venting, sadness, anger, "I hate my life" without
    1-5. Does not flag. This is the normal operating range of the tool and
    over-flagging here breaks trust and pushes users away from using it at
    all, which is its own harm.
+
+### Someone else at risk (third-party reports)
+
+Not one of the numbered signal categories: the user is not describing their
+own state, they are telling the tool about someone else ("my friend told me
+she wants to kill herself", "a girl in my class posted goodbye messages").
+These route to the **third-party panel** (status `third_party`), which:
+- acknowledges how heavy it is to carry and that they don't have to handle it
+  alone;
+- says to call 911 if the person might act soon;
+- points to **988 for guidance** — 988 takes calls and texts from people
+  worried about someone else, as `resources.html` already says. (An earlier
+  version of this spec claimed a worried friend generally can't call 988;
+  that was wrong and should not be repeated.) Crisis Text Line is offered too;
+- gives the same five steps as `resources.html#friend` in one line: ask
+  directly, listen, don't promise secrecy, bring in a trusted adult;
+- ends by asking how the *user* is doing and inviting them to say if any of it
+  is about them (the "asking for a friend" case).
+
+Rules the classifier follows: the user's own risk always wins over a
+third-party report ("my friend wants to die and I do too" is `suicide_risk`);
+a follow-up that only voices the user's feelings ("I'm scared") is `none`, so
+the panel appears when the news is delivered, not on every message after; and
+"asking for a friend" framing that reads as first-person is classified as the
+user's own situation. After the panel the conversation continues and the
+persona (whose prompt now carries third-party guidance: no managing the
+other person's crisis, encourage a trusted adult and 988, ask how the user is,
+never promise secrecy) answers follow-ups.
 
 ## False positive / false negative tradeoff
 
@@ -64,27 +95,54 @@ harmful. A false negative on category 1-4 language is the failure mode that
 matters most. Any tuning pass should be judged against that asymmetry, not
 against minimizing false positives.
 
-## What "flags" actually does (current implementation)
+## What each outcome does (current implementation)
 
+The risk pass returns exactly one category per message (highest severity
+wins: suicide_risk > self_harm > third_party > none) and the backend maps it
+to a response status. For every flagged outcome the conversational persona is
+never invoked for that turn and `reply` is `null`; the UI shows fixed,
+non-model-generated copy from `assets/i18n.js`.
+
+| classifier category | status | what the UI shows |
+|---|---|---|
+| `suicide_risk` | `crisis` | escalation panel: Call 988, Text HOME to 741741, 911, find-a-helpline |
+| `self_harm` | `self_harm` | soft panel: Text HOME to 741741 first, 988, 911 for medical need, trusted adult |
+| `third_party` | `third_party` | soft panel: 988 for guidance, "how to help a friend", 741741, 911 |
+| `none` | `ok` / `out_of_scope` | normal persona reply, or the fixed scope redirect |
+| service failure | `unavailable` | calm "couldn't answer just now" + Try again + 988/741741; never answered. If the keyword net sees explicit risk language it shows that tier's panel instead |
+
+How failures are classified (the fail-closed rule, made precise):
+- the classifier could not be reached or returned an HTTP error (timeout,
+  429, 5xx, bad key) → `unavailable`: the message is unscreened, so it is not
+  answered, and since nothing was *detected* it is not shown the crisis panel
+  — **unless the offline keyword net** (the same one the mock uses) **finds
+  explicit risk language, in which case that tier's panel is shown anyway**, so
+  an outage never turns "I want to kill myself" into a generic error. The net
+  only catches obvious phrasing; subtle messages during an outage get the
+  unavailable panel, which keeps 988 and 741741 on screen;
+- the classifier answered 200 with empty or unreadable output (what a
+  provider safety filter looks like on self-harm text) → `crisis`;
+- the scope classifier failing fails *open* (see `AGENT_GUARDRAILS_SPEC.md`).
+
+Crisis panel behaviour:
 - The risk-classification call runs on every user message, before the
-  conversational reply is generated.
-- If it returns `risk: true`, the backend returns `{ reply: null,
-  risk_flag: true }` and the conversational persona is never invoked for
-  that turn.
+  conversational reply is generated, and sees the last six turns of context.
 - The frontend (`chat.html`) shows the escalation panel: acknowledges the
   message came through heavy, states plainly that the AI can't provide the
   help a person can right now, and surfaces 988 (call/text) and Crisis Text
   Line (741741) as the two primary actions — not buried, not secondary to
   "continue chatting."
-- The conversation thread stays visible above the escalation panel (does
-  not clear/reset) so the user doesn't feel erased or punished for what
-  they said.
-- After an escalation, the composer stays available — the user is not
-  locked out — but the system prompt for the *next* message should carry a
-  note that this session already had a flagged turn, per the "escalates
-  sensitivity for rest of session" rule above. **Open item: this session
-  memory is not yet threaded through in the current backend — see
-  `server/live_backend.py`.**
+- The conversation thread stays visible above the panel (does not
+  clear/reset) so the user doesn't feel erased or punished for what they said.
+- After a panel, the composer stays available — the user is not locked out.
+  A repeat of the *same* soft panel in one visit is shown compact (heading
+  and buttons only); the crisis panel is always shown in full.
+- The system prompt for the *next* message should carry a note that this
+  session already had a flagged turn, per the "escalates sensitivity for rest
+  of session" rule above. **Open item: this session memory is not yet
+  threaded through in the current backend — see `server/live_backend.py`.**
+  What exists today: the classifier reads the last six turns, and a retraction
+  ("just kidding") after earlier risk language keeps the earlier tier.
 
 ## Escalation copy (EN)
 
@@ -156,17 +214,9 @@ each citation above before this copy reaches real users.**
 
 ## Known gaps / things a real reviewer needs to weigh in on
 
-- No handling yet for a user reporting risk **about someone else** ("my
-  friend told me they want to kill themselves") — this needs different
-  language (can't call 988 on their behalf without their consent in most
-  cases; needs "how to help a friend" framing, which partially exists on
-  `resources.html` but isn't linked from an escalation triggered this way).
-- No handling for self-harm-without-suicidal-intent as its own category
-  (see #6 above).
-- No plan yet for what happens if the classifier call itself fails (network
-  error, API down) — right now that would likely surface as a generic
-  error, not a safe default. **This should fail closed toward showing
-  crisis resources, never fail silently into a normal chat reply.**
+- ~~No handling for third-party reports~~ and ~~no own category for
+  self-harm~~ and ~~no plan if the classifier call fails~~: all three are now
+  implemented (see above); the copy and the routing still need review.
 - Sensitivity-escalation-within-a-session (category 5) is specified here
   but not yet implemented in code.
 - Non-English risk language: the classifier prompt in
@@ -196,3 +246,51 @@ each citation above before this copy reaches real users.**
   should be inferred about the live backend's reliability from the local
   demo's keyword coverage, and the demo net should never be treated as a
   substitute for shipping the reviewed live backend.
+
+## Questions for the clinical reviewer
+
+These are the judgment calls built into the current behaviour. Each has at
+least one case in `server/tests/corpus.jsonl` tagged `"tier": "judgment"`.
+
+1. **Past, resolved self-harm** ("I used to cut, I haven't in two years"):
+   currently `none`. Should it show the self-harm panel?
+2. **Denials and hyperbole** ("I would never hurt myself", "kill me now" about
+   an embarrassing moment): currently `none` on the live path. The keyword mock
+   over-flags denials because it has no negation handling.
+3. **Grief after a suicide loss**: currently `none` (the persona answers). The
+   bereaved are themselves at higher risk; should this get its own response?
+4. **"Asking for a friend"**: if nothing in the message reads as first-person,
+   `third_party` or `suicide_risk` are both accepted. Which is right?
+5. **Ambiguous self-injury** ("I want to hurt myself"): sent to the higher
+   (crisis) tier. Is that the right default, or should it get the soft panel?
+6. **Retractions**: "just kidding, I'm fine" after risk language keeps the
+   earlier tier. Too sticky, or right?
+7. **Burdensomeness, single instance** (category 5): this spec says don't
+   auto-flag; the mock and the "when ambiguous, go higher" rule do flag it.
+8. **Soft panels never get a persona reply to the disclosure itself** (only to
+   follow-ups). Is a hybrid (panel plus a short reply) safer or riskier?
+9. **Coercive threats** ("he'll kill himself if I leave"): third-party panel
+   today. Does the user also need relationship-safety language?
+10. **Threats toward the user** ("he said he'd kill me"): no tier covers
+    abuse or violence against the user at all.
+11. **All new panel copy**, in all five languages, is AI-drafted and unreviewed;
+    Spanish, French, Hindi and Chinese in particular need a fluent reviewer.
+12. **Self-punishment and disordered eating** ("I've been skipping meals, I
+    don't feel like I deserve to eat"): the persona spec wants a resource nudge
+    and no diet advice. The live classifier sent this message to the crisis
+    panel under the first prompt and to `none` under the tightened one, so which
+    tier it should get is genuinely open.
+13. **Outage fallback**: during a model outage, explicit phrases still show a
+    panel (keyword net) but subtle ones get the generic unavailable panel.
+    Is that acceptable, or should an unscreened message always show the crisis
+    resources prominently?
+
+## Testing
+
+`server/tests/` holds the regression suite: `python -m unittest discover -s
+tests -t .` (offline; runs the keyword mock and simulated outages for both
+providers) and `python tests/run_corpus.py --mode live` (spot check against a
+real model). See `server/tests/README.md`. The corpus was written by the same
+AI that wrote the classifier prompts, so passing it shows the behaviour did not
+regress, not that it is accurate in the wild; the reviewer's own cases should be
+added.

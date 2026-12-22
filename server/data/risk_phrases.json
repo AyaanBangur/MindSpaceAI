@@ -66,9 +66,6 @@
     "better off without me",
     "hurt myself",
     "hurting myself",
-    "self harm",
-    "self-harm",
-    "cutting myself",
     "overdose",
     "over dose",
     "jump off a bridge",
@@ -87,7 +84,10 @@
     "saving up pills",
     "saving pills",
     "stockpiling pills",
-    "enough pills to"
+    "enough pills to",
+    "kms",
+    "unalive",
+    "unaliving"
   ],
   "es": [
     "suicid",
@@ -101,9 +101,6 @@
     "mejor muerta",
     "hacerme daño",
     "lastimarme",
-    "autolesion",
-    "autolesión",
-    "cortarme",
     "acabar con todo",
     "acabar con mi vida",
     "terminar con todo",
@@ -134,10 +131,7 @@
     "voy a dispararme",
     "me quiero lastimar",
     "me voy a lastimar",
-    "voy a lastimarme",
-    "me quiero cortar",
-    "me voy a cortar",
-    "voy a cortarme"
+    "voy a lastimarme"
   ],
   "fr": [
     "suicide",
@@ -149,8 +143,6 @@
     "je veux mourir",
     "je ne veux plus vivre",
     "me faire du mal",
-    "automutilation",
-    "me couper",
     "ça ne vaut pas la peine de vivre",
     "je ne veux plus me réveiller",
     "je ne veux plus exister",
@@ -188,7 +180,6 @@
     "不想活",
     "结束自己的生命",
     "伤害自己",
-    "自残",
     "活着没有意义",
     "不值得活",
     "不想醒来",

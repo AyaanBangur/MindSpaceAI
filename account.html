@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account · MindSpace</title>
+<meta name="description" content="Log in or create a free MindSpace account to save your chats.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#EAF5F6; --night-2:#FFFFFF; --night-3:#D2ECEA; --sand:#1F3B3E; --sand-dim:#5C7A7D;
+    --amber:#3FB6AE; --amber-deep:#2E948D; --sage:#6FBF8B; --lavender:#8FA8D9;
+    --line:rgba(31,59,62,0.14);
+    --grad:linear-gradient(135deg, var(--amber) 0%, var(--sage) 55%, var(--lavender) 100%);
+    --radius:18px; --font-display:'Fraunces', Georgia, serif; --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; display:flex; flex-direction:column; color:var(--sand); font-family:var(--font-body);
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    background:radial-gradient(900px 480px at 8% -10%, rgba(143,168,217,.22), transparent 60%),
+               radial-gradient(800px 460px at 100% 0%, rgba(111,191,139,.20), transparent 55%), var(--night);
+  }
+  a{color:inherit;}
+  .crisis-bar{background:var(--grad); color:#fff; font-weight:600; font-size:14px;}
+  .crisis-bar .in{max-width:1080px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 18px; padding:9px 24px; text-align:center;}
+  .crisis-bar a{text-decoration:underline; text-underline-offset:2px; white-space:nowrap;}
+  .crisis-bar .sep{opacity:.55;}
+  header{padding:20px 24px;}
+  .logo{display:inline-flex; align-items:center; gap:9px; font-family:var(--font-display); font-size:20px; text-decoration:none;}
+  .logo svg{width:20px; height:20px;}
+  main{flex:1; display:flex; align-items:flex-start; justify-content:center; padding:16px 20px 56px;}
+  .card{width:100%; max-width:440px; background:var(--night-2); border:1px solid var(--line); border-radius:24px; padding:30px 28px; box-shadow:0 24px 60px -34px rgba(31,59,62,.45);}
+  .tabs{display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--night); border-radius:999px; padding:4px; margin-bottom:22px;}
+  .tab{font:inherit; font-weight:600; font-size:14px; color:var(--sand-dim); background:transparent; border:0; border-radius:999px; padding:10px 12px; cursor:pointer;}
+  .tab[aria-selected="true"]{background:var(--night-2); color:var(--sand); box-shadow:0 2px 8px -3px rgba(31,59,62,.35);}
+  .tab:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  h1{font-family:var(--font-display); font-weight:500; font-size:26px; margin:0 0 18px; letter-spacing:-.01em;}
+  label{display:block; font-size:13px; font-weight:600; margin:0 0 6px;}
+  .field{margin-bottom:16px; position:relative;}
+  input[type="text"], input[type="password"]{width:100%; font:inherit; font-size:16px; color:var(--sand); background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px;}
+  input:focus-visible{outline:2px solid var(--amber); outline-offset:1px;}
+  .pw-wrap{position:relative;}
+  .pw-wrap input{padding-right:70px;}
+  .pw-toggle{position:absolute; right:8px; top:50%; transform:translateY(-50%); font:inherit; font-size:13px; font-weight:600; color:var(--amber-deep); background:none; border:0; cursor:pointer; padding:6px 8px; border-radius:8px;}
+  .pw-toggle:focus-visible{outline:2px solid var(--amber);}
+  .btn{width:100%; font:inherit; font-weight:600; font-size:15px; color:#fff; background:var(--grad); border:0; border-radius:999px; padding:14px 20px; cursor:pointer; box-shadow:0 8px 20px rgba(63,182,174,.35);}
+  .btn:disabled{opacity:.5; cursor:not-allowed; box-shadow:none;}
+  .btn:focus-visible{outline:2px solid var(--sand); outline-offset:2px;}
+  .btn-ghost{background:#fff; color:var(--sand); border:1px solid var(--line); box-shadow:none;}
+  .error{color:#B3261E; font-size:13.5px; margin:0 0 14px; min-height:0;}
+  .error:empty{display:none;}
+  .note{font-size:13px; color:var(--sand-dim); margin:0 0 10px;}
+  .store{font-size:12.5px; color:var(--sand-dim); margin:14px 0 0; padding-top:14px; border-top:1px solid var(--line);}
+  .linkbtn{display:block; width:100%; text-align:center; margin-top:14px; font:inherit; font-size:14px; color:var(--amber-deep); font-weight:600; background:none; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:2px;}
+  .back{display:block; text-align:center; margin-top:18px; font-size:14px; color:var(--sand-dim);}
+  .intro{font-size:14.5px; color:var(--sand-dim); margin:0 0 16px;}
+  /* the one-time recovery code */
+  .rc-code{display:block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:clamp(16px, 4.6vw, 22px); letter-spacing:.06em; text-align:center; user-select:all; word-break:break-all; background:var(--night); border:2px dashed var(--amber); border-radius:16px; padding:18px 12px; margin:0 0 14px;}
+  .rc-row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;}
+  .rc-row .btn{padding:11px 14px; font-size:14px;}
+  .rc-check{display:flex; gap:10px; align-items:flex-start; font-size:14.5px; font-weight:500; margin:0 0 16px; cursor:pointer;}
+  .rc-check input{width:20px; height:20px; margin-top:1px; accent-color:var(--amber-deep); flex:none;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+  <div class="crisis-bar" role="banner"><div class="in">
+    <span data-i18n="crisis1">In crisis right now?</span>
+    <a href="tel:988" data-i18n="crisis2">Call or text 988</a><span class="sep">·</span>
+    <a href="sms:741741&body=HOME" data-i18n="crisis3">Text HOME to 741741</a><span class="sep">·</span>
+    <a href="tel:911" data-i18n="crisis4">Emergency: call 911</a><span class="sep">·</span>
+    <a href="https://findahelpline.com" target="_blank" rel="noopener" data-i18n="crisis5">Outside the US? Find a helpline</a>
+  </div></div>
+
+  <header>
+    <a href="index.html" class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M20 14.5A9 9 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#3FB6AE"/></svg>
+      MindSpace
+    </a>
+  </header>
+
+  <main>
+    <div class="card" id="card-form">
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab" id="tab-login" role="tab" type="button" data-i18n="btn_login">Log in</button>
+        <button class="tab" id="tab-signup" role="tab" type="button" data-i18n="btn_signup">Create account</button>
+      </div>
+      <h1 id="title"></h1>
+      <p class="intro" id="recover-intro" data-i18n="forgot_p" hidden></p>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="username" data-i18n="label_username">Username</label>
+          <input id="username" name="username" type="text" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field" id="code-field" hidden>
+          <label for="code" data-i18n="label_code">Recovery code</label>
+          <input id="code" name="code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="password" id="lbl-password"></label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" maxlength="128" required>
+            <button class="pw-toggle" id="pw-toggle" type="button" aria-controls="password"></button>
+          </div>
+        </div>
+        <p class="error" id="error" role="alert" aria-live="assertive"></p>
+        <button class="btn" id="submit" type="submit"></button>
+        <button class="linkbtn" id="forgot-link" type="button" data-i18n="forgot_link"></button>
+        <button class="linkbtn" id="back-login" type="button" data-i18n="back_login" hidden></button>
+        <div id="signup-only">
+          <p class="store" data-i18n="signup_note"></p>
+          <p class="note" data-i18n="signup_store"></p>
+        </div>
+        <p class="store" id="recover-only" data-i18n="forgot_lost" hidden></p>
+      </form>
+      <a class="back" id="back" href="chat.html" data-i18n="back_anon">Rather not? Talk without an account →</a>
+    </div>
+
+    <!-- Shown once after sign-up or a password reset: the recovery code. -->
+    <div class="card" id="card-code" hidden>
+      <h1 data-i18n="rc_h">Save your recovery code</h1>
+      <p class="intro" id="rc-intro"></p>
+      <code class="rc-code" id="rc-code" aria-label="Recovery code"></code>
+      <div class="rc-row">
+        <button class="btn btn-ghost" id="rc-copy" type="button"></button>
+        <button class="btn btn-ghost" id="rc-download" type="button" data-i18n="rc_download">Download</button>
+      </div>
+      <label class="rc-check"><input type="checkbox" id="rc-ok"><span data-i18n="rc_saved">I’ve saved my recovery code</span></label>
+      <button class="btn" id="rc-continue" type="button" disabled data-i18n="rc_continue">Continue to my chats</button>
+    </div>
+  </main>
+
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-account.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/account.js"></script>
+<script>
+const { t } = window.MindspaceI18n;
+const params = new URLSearchParams(location.search);
+const lang = params.get('lang') || localStorage.getItem('mindspace_lang') || 'en';
+const A = window.MindspaceAccount;
+let mode = ['signup', 'recover'].includes(params.get('mode')) ? params.get('mode') : 'login';
+
+// Only ever go to one of our own pages after signing in (no open redirects).
+const wanted = params.get('next') || '';
+const next = /^[a-z]+\.html(\?[\w=&%.-]*)?$/i.test(wanted) ? wanted : `chat.html?guide=sol&lang=${lang}`;
+
+const $ = (id) => document.getElementById(id);
+document.documentElement.lang = lang;
+document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(lang, el.getAttribute('data-i18n')); });
+$('back').href = `chat.html?guide=sol&lang=${lang}`;
+
+function show(message){ $('error').textContent = message || ''; }
+
+function setMode(m){
+  mode = m;
+  const signup = m === 'signup', recover = m === 'recover';
+  $('tabs').hidden = recover;
+  $('tab-login').setAttribute('aria-selected', String(m === 'login'));
+  $('tab-signup').setAttribute('aria-selected', String(signup));
+  $('title').textContent = t(lang, signup ? 'acct_signup_h' : recover ? 'forgot_h' : 'acct_login_h');
+  $('submit').textContent = t(lang, signup ? 'btn_signup' : recover ? 'btn_reset' : 'btn_login');
+  $('lbl-password').textContent = t(lang, recover ? 'label_newpw' : 'label_password');
+  $('signup-only').hidden = !signup;
+  $('recover-only').hidden = !recover;
+  $('recover-intro').hidden = !recover;
+  $('code-field').hidden = !recover;
+  $('forgot-link').hidden = m !== 'login';
+  $('back-login').hidden = !recover;
+  $('password').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
+  show('');
+}
+$('tab-login').addEventListener('click', () => setMode('login'));
+$('tab-signup').addEventListener('click', () => setMode('signup'));
+$('forgot-link').addEventListener('click', () => setMode('recover'));
+$('back-login').addEventListener('click', () => setMode('login'));
+
+let shown = false;
+function renderToggle(){
+  $('pw-toggle').textContent = t(lang, shown ? 'pw_hide' : 'pw_show');
+  $('password').type = shown ? 'text' : 'password';
+  $('pw-toggle').setAttribute('aria-pressed', String(shown));
+}
+$('pw-toggle').addEventListener('click', () => { shown = !shown; renderToggle(); });
+
+// ---- the recovery code screen: shown once, never stored by this page
+function showCode(code, username, afterReset){
+  $('card-form').hidden = true;
+  $('card-code').hidden = false;
+  $('rc-intro').textContent = t(lang, afterReset ? 'rc_after_reset' : 'rc_p');
+  $('rc-code').textContent = code;
+  $('rc-copy').textContent = t(lang, 'rc_copy');
+  // Leaving this page before the code is saved loses it for good, so ask first.
+  window.onbeforeunload = (e) => { e.preventDefault(); e.returnValue = ''; };
+  $('rc-ok').addEventListener('change', () => { $('rc-continue').disabled = !$('rc-ok').checked; });
+  $('rc-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); $('rc-copy').textContent = t(lang, 'rc_copied'); }
+    catch (e) { /* the code is click-to-select, so it can still be copied by hand */ }
+  });
+  $('rc-download').addEventListener('click', () => {
+    const blob = new Blob([t(lang, 'rc_file', { name: username, code })], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mindspace-recovery-code.txt';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('rc-continue').addEventListener('click', () => { window.onbeforeunload = null; location.href = next; });
+  $('rc-ok').focus();
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  show('');
+  const username = $('username').value.trim();
+  const password = $('password').value;
+  const code = $('code').value.trim();
+  if(!username || !password || (mode === 'recover' && !code)){
+    show(t(lang, mode === 'recover' ? 'err_bad_recovery' : 'err_bad_credentials'));
+    return;
+  }
+  $('submit').disabled = true;
+  const r = await (mode === 'signup' ? A.signup(username, password)
+                 : mode === 'recover' ? A.recover(username, code, password)
+                 : A.login(username, password));
+  $('submit').disabled = false;
+  if(r.ok){
+    if(r.data.recoveryCode){ showCode(r.data.recoveryCode, r.data.user.username, mode === 'recover'); return; }
+    location.href = next;
+    return;
+  }
+  const key = 'err_' + r.error;
+  show(t(lang, key) === key ? t(lang, 'err_generic') : t(lang, key));
+});
+
+setMode(mode);
+renderToggle();
+// Already signed in? Go straight to the chats.
+A.me().then((user) => { if(user && $('card-code').hidden) location.replace(next); });
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{
+  "_comment": "Automatic chat names for the sidebar. Titles are deliberately generic (never the person's own words) because the sidebar can be seen by anyone looking at the screen. A trailing * in a keyword means 'any word ending' (anxi* matches anxious and anxiety). Topics are checked in order; the one with the most distinct keyword hits wins, earlier wins ties. AI-drafted, unreviewed.",
+  "safety": {
+    "hard_moment": { "en": "A hard moment", "es": "Un momento difícil" },
+    "worried": { "en": "Worried about someone", "es": "Preocupación por alguien" }
+  },
+  "topics": [
+    {
+      "id": "anxiety",
+      "title": { "en": "Feeling anxious", "es": "Sentirme ansioso/a" },
+      "keywords": {
+        "en": ["anxi*", "panic*", "nervous*", "worr*", "overthink*", "on edge", "scared", "afraid", "racing thoughts"],
+        "es": ["ansied*", "ansios*", "pánico", "panico", "nervios*", "preocup*", "miedo", "asustad*", "agobi*"]
+      }
+    },
+    {
+      "id": "sleep",
+      "title": { "en": "Trouble sleeping", "es": "Problemas para dormir" },
+      "keywords": {
+        "en": ["sleep*", "insomnia", "can't sleep", "cant sleep", "nightmare*", "awake all night", "exhausted", "tired"],
+        "es": ["dormir", "duermo", "sueño", "insomnio", "pesadilla*", "agotad*", "cansad*", "desvelad*"]
+      }
+    },
+    {
+      "id": "school",
+      "title": { "en": "School stress", "es": "Estrés escolar" },
+      "keywords": {
+        "en": ["school", "exam*", "homework", "grades", "teacher*", "class", "classes", "college", "study*", "finals", "assignment*", "test"],
+        "es": ["escuela", "colegio", "examen*", "tarea*", "calificaciones", "notas", "profesor*", "maestr*", "clase*", "universidad", "estudiar", "instituto"]
+      }
+    },
+    {
+      "id": "friends",
+      "title": { "en": "Friend trouble", "es": "Problemas con amigos" },
+      "keywords": {
+        "en": ["friend*", "bestie", "best friend", "group chat", "left out", "ghosted", "fell out", "fight with"],
+        "es": ["amig*", "mejor amig*", "grupo de chat", "excluid*", "me dejaron", "pelea con", "discutí con"]
+      }
+    },
+    {
+      "id": "family",
+      "title": { "en": "Family stuff", "es": "Cosas de familia" },
+      "keywords": {
+        "en": ["mom", "mum", "dad", "parent*", "mother", "father", "sister", "brother", "family", "stepdad", "stepmom", "grandma", "grandpa"],
+        "es": ["mamá", "mama", "papá", "papa", "padres", "madre", "padre", "hermano*", "hermana*", "familia", "abuel*", "padrastro", "madrastra"]
+      }
+    },
+    {
+      "id": "sad",
+      "title": { "en": "Feeling down", "es": "Sentirme decaído/a" },
+      "keywords": {
+        "en": ["sad*", "depress*", "hopeless*", "empty", "numb", "crying", "cry", "feel low", "feeling low", "down lately", "unmotivated"],
+        "es": ["triste*", "deprimid*", "depresión", "sin esperanza", "vacío", "vacia", "vacío", "entumecid*", "llorar", "lloro", "desanimad*", "sin ganas"]
+      }
+    },
+    {
+      "id": "lonely",
+      "title": { "en": "Feeling lonely", "es": "Sentirme solo/a" },
+      "keywords": {
+        "en": ["lonely", "loneliness", "alone", "no one", "nobody", "isolated", "no friends", "invisible"],
+        "es": ["soledad", "solo", "sola", "nadie", "aislad*", "sin amigos", "invisible"]
+      }
+    },
+    {
+      "id": "anger",
+      "title": { "en": "Feeling angry", "es": "Sentir enojo" },
+      "keywords": {
+        "en": ["angry", "anger", "mad", "furious", "rage", "frustrat*", "annoyed", "irritat*", "snapped"],
+        "es": ["enojad*", "enojo", "enfadad*", "furios*", "rabia", "frustrad*", "molest*", "irritad*"]
+      }
+    },
+    {
+      "id": "relationship",
+      "title": { "en": "Relationship stuff", "es": "Cosas de pareja" },
+      "keywords": {
+        "en": ["boyfriend", "girlfriend", "crush", "breakup", "broke up", "dating", "partner", "my ex", "relationship*", "jealous*"],
+        "es": ["novio", "novia", "me gusta alguien", "ruptura", "terminamos", "cita", "pareja", "mi ex", "relación", "celos*"]
+      }
+    },
+    {
+      "id": "bullying",
+      "title": { "en": "Being picked on", "es": "Sentirme acosado/a" },
+      "keywords": {
+        "en": ["bull*", "teased", "teasing", "harass*", "picked on", "mean to me", "made fun of", "cyberbull*"],
+        "es": ["acoso", "acosad*", "bullying", "burlas", "se burlan", "molestan", "ciberacoso", "se meten conmigo"]
+      }
+    },
+    {
+      "id": "grief",
+      "title": { "en": "Missing someone", "es": "Extrañar a alguien" },
+      "keywords": {
+        "en": ["died", "death", "passed away", "funeral", "grief", "grieving", "lost my", "miss my", "i miss"],
+        "es": ["murió", "murio", "falleció", "fallecio", "muerte", "funeral", "duelo", "perdí a", "extraño a", "echo de menos"]
+      }
+    },
+    {
+      "id": "selfesteem",
+      "title": { "en": "Feeling not enough", "es": "Sentir que no soy suficiente" },
+      "keywords": {
+        "en": ["ugly", "worthless", "stupid", "failure", "hate myself", "not good enough", "confidence", "self-esteem", "my body", "my weight", "insecure"],
+        "es": ["feo", "fea", "inútil", "inutil", "estúpid*", "fracaso", "me odio", "no soy suficiente", "confianza", "autoestima", "mi cuerpo", "mi peso", "inseguro", "insegura"]
+      }
+    },
+    {
+      "id": "health",
+      "title": { "en": "A health question", "es": "Una duda de salud" },
+      "keywords": {
+        "en": ["doctor", "medicine", "medication*", "symptom*", "sick", "pain", "headache*", "diagnos*", "therap*", "pills", "nurse"],
+        "es": ["doctor", "médico", "medico", "medicina", "medicamento*", "síntoma*", "sintoma*", "enferm*", "dolor", "dolores de cabeza", "diagnóstico", "terapia", "pastillas", "enfermer*"]
+      }
+    },
+    {
+      "id": "stress",
+      "title": { "en": "Feeling overwhelmed", "es": "Sentirme abrumado/a" },
+      "keywords": {
+        "en": ["stress*", "overwhelm*", "pressure", "burnt out", "burned out", "burnout", "too much", "can't cope", "cant cope"],
+        "es": ["estrés", "estres", "abrumad*", "presión", "presion", "quemad*", "demasiado", "no puedo con"]
+      }
+    },
+    {
+      "id": "hello",
+      "title": { "en": "Just checking in", "es": "Pasando a saludar" },
+      "keywords": {
+        "en": ["hi", "hello", "hey", "how are you", "what's up", "whats up", "good morning", "good evening", "sup"],
+        "es": ["hola", "buenas", "buenos días", "buenas tardes", "buenas noches", "qué tal", "que tal", "cómo estás", "como estas"]
+      }
+    }
+  ]
+}

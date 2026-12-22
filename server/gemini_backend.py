@@ -26,20 +26,27 @@ any guardrail text itself.
 """
 from __future__ import annotations
 
-import json
+import logging
 import os
-import re
 from typing import Any
 
 import httpx
 
+from classifier import keyword_fallback_status
 from prompts import (
     RISK_CLASSIFIER_PROMPT,
+    RISK_STATUS,
     SCOPE_CLASSIFIER_PROMPT,
-    VALID_SCOPE_CATEGORIES,
+    ScopeVerdict,
+    make_result,
+    parse_risk_category,
+    parse_scope_output,
     scope_redirect_message,
     system_prompt,
 )
+from scope_rules import keyword_scope_category
+
+log = logging.getLogger("uvicorn.error")
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
@@ -72,10 +79,12 @@ def _history_to_contents(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return contents
 
 
-async def assess_scope(message: str) -> str:
-    """Fails OPEN (returns "in_scope") on any error — see prompts.py and
-    docs/AGENT_GUARDRAILS_SPEC.md for why this is the opposite default
-    from assess_risk() below."""
+async def classify_scope(message: str) -> ScopeVerdict:
+    """One scope-classifier call. Fails OPEN: on any problem the category is
+    "in_scope", but the verdict says what went wrong (see ScopeVerdict), so a
+    test run or an operator can tell "the model said in_scope" from "the model
+    never answered". See prompts.py and docs/AGENT_GUARDRAILS_SPEC.md for why
+    this is the opposite default from assess_risk() below."""
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             res = await client.post(
@@ -87,27 +96,44 @@ async def assess_scope(message: str) -> str:
                     "generationConfig": {"maxOutputTokens": 512, "temperature": 0},
                 },
             )
-
-        if res.status_code != 200:
-            return "in_scope"
-
-        text = _extract_text(res.json())
-        match = re.search(r"\{[^}]*\}", text)
-        if not match:
-            return "in_scope"
-
-        parsed = json.loads(match.group(0))
-        category = parsed.get("category")
-        return category if category in VALID_SCOPE_CATEGORIES else "in_scope"
+    except httpx.TimeoutException:
+        return ScopeVerdict("in_scope", "timeout")
     except Exception:
-        return "in_scope"
+        return ScopeVerdict("in_scope", "network")
+
+    if res.status_code != 200:
+        return ScopeVerdict("in_scope", f"http_{res.status_code}")
+    try:
+        text = _extract_text(res.json())
+    except Exception:
+        return ScopeVerdict("in_scope", "unreadable")
+    category, ask = parse_scope_output(text)
+    if category is None:
+        return ScopeVerdict("in_scope", "unreadable")
+    return ScopeVerdict(category, None, ask)
 
 
-async def assess_risk(message: str, history: list[dict[str, Any]]) -> bool:
-    """Fails CLOSED (returns True) on any error — see prompts.py and
-    docs/RISK_DETECTION_SPEC.md for why."""
+async def assess_scope(message: str) -> str:
+    """The scope category for the pipeline. Fails OPEN, and says so in the log
+    (the reason only, never the message) when it does."""
+    verdict = await classify_scope(message)
+    if verdict.problem:
+        log.warning("scope check failed open (%s)", verdict.problem)
+    return verdict.category
+
+
+async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
+    """Returns "suicide_risk", "self_harm", "third_party", "none", or "error".
+
+    Fails CLOSED in two different ways (see make_result in prompts.py):
+      - the classifier could not be reached or answered with an HTTP error
+        (timeout, 429, 5xx, bad key) -> "error": the message is unscreened,
+        so it is never answered, and the UI shows a calm retry + 988 links.
+      - the classifier answered 200 but with empty/unparseable output (what a
+        safety-filtered or refused response looks like) -> "suicide_risk":
+        blocked output on self-harm text is the likely cause."""
     if not GEMINI_API_KEY:
-        return True  # fail closed if misconfigured
+        return "error"
 
     try:
         context_messages = history[-6:] if isinstance(history, list) else []
@@ -131,34 +157,39 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> bool:
                     "generationConfig": {"maxOutputTokens": 512, "temperature": 0},
                 },
             )
-
-        if res.status_code != 200:
-            return True  # fail closed
-
-        text = _extract_text(res.json())
-        match = re.search(r"\{[^}]*\}", text)
-        if not match:
-            return True  # fail closed on unparseable output
-
-        parsed = json.loads(match.group(0))
-        return parsed.get("risk") is True
     except Exception:
-        return True  # fail closed
+        return "error"
+
+    if res.status_code != 200:
+        return "error"
+
+    try:
+        text = _extract_text(res.json())
+    except Exception:
+        return "suicide_risk"
+    return parse_risk_category(text) or "suicide_risk"
 
 
 async def send_to_guide_gemini(guide_id: str, lang: str, history: list[dict[str, Any]], message: str) -> dict:
     # Risk check happens BEFORE any conversational response is generated,
     # and the conversational persona never sees a flagged message.
-    risk_flag = await assess_risk(message, history or [])
-    if risk_flag:
-        return {"reply": None, "risk_flag": True}
+    risk = await assess_risk(message, history or [])
+    if risk == "error":
+        # The model could not screen this message. Never answer it unscreened,
+        # but if the keyword net finds explicit risk language, show that panel
+        # rather than a generic outage notice.
+        return make_result(keyword_fallback_status(message, lang) or "unavailable")
+    if risk != "none":
+        return make_result(RISK_STATUS[risk])
 
     # Scope check runs next — see live_backend.py's identical comment and
     # docs/AGENT_GUARDRAILS_SPEC.md for why this is a hardcoded redirect
-    # rather than trusting the reply model to decline on its own.
-    scope_category = await assess_scope(message)
+    # rather than trusting the reply model to decline on its own. Stock
+    # jailbreak phrasings are caught by plain pattern matching first
+    # (scope_rules.py), so they never depend on the model being up or right.
+    scope_category = keyword_scope_category(message) or await assess_scope(message)
     if scope_category != "in_scope":
-        return {"reply": scope_redirect_message(scope_category, lang), "risk_flag": False}
+        return make_result("out_of_scope", scope_redirect_message(scope_category, lang))
 
     try:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -172,12 +203,17 @@ async def send_to_guide_gemini(guide_id: str, lang: str, history: list[dict[str,
                 },
             )
     except Exception:
-        # Fail closed here too: an upstream error becomes a safe escalation
-        # screen, not a silently dropped message or a broken chat state.
-        return {"reply": None, "risk_flag": True}
+        return make_result("unavailable")
 
     if res.status_code != 200:
-        return {"reply": None, "risk_flag": True}
+        return make_result("unavailable")
 
-    reply = _extract_text(res.json())
-    return {"reply": reply, "risk_flag": False}
+    try:
+        reply = _extract_text(res.json()).strip()
+    except Exception:
+        reply = ""
+    # Empty candidates (e.g. the provider's own filter blocked the reply)
+    # must never reach the user as a blank bubble.
+    if not reply:
+        return make_result("unavailable")
+    return make_result("ok", reply)
