@@ -245,6 +245,20 @@
     calm: ['🎧', 'Calm sounds', 'rain, ocean, fan'],
   });
   Object.assign(S.en, {
+    op_label: 'How are you doing today?',
+    op_say: ['Really rough.', 'Not great.', 'Okay.', 'Pretty good.', 'Great!'],
+    op_bot: [
+      'I’m sorry it’s been that rough, and I’m glad you said it. What’s been going on? You can type it out, or tap one if that’s easier.',
+      'That sounds like a heavy one. What’s been making it feel that way? Type it out, or tap one if that’s easier.',
+      'Okay is okay. Is something on your mind, or is it more of a blah kind of day?',
+      'Good to hear. What’s been going well?',
+      'Love that! What’s making today a good one?',
+    ],
+    op_chips: {
+      low: [['School', 'School has been really hard lately.'], ['Friends', 'Things with my friends have been hard.'], ['Family', 'Things at home have been hard.'], ['Feeling anxious', 'I’ve been feeling anxious.'], ['Feeling down', 'I’ve been feeling down.'], ['Not sure why', 'I’m not sure why, I just feel off.']],
+      mid: [['Something’s bugging me', 'Something small has been bugging me.'], ['Just tired', 'I’m just tired.'], ['Bored', 'I’m kind of bored.'], ['Just want to chat', 'I just want to chat.']],
+      good: [['School', 'Something went well at school.'], ['Friends or family', 'I’ve been spending good time with people I care about.'], ['Something I’m into', 'I’ve been into something I really enjoy.'], ['Just a good day', 'It’s just a good day.']],
+    },
     md_title: 'My mood', md_signedout: 'Your mood history is saved with a free account, so you can see how the days and weeks are going. Without one, a check-in still works; it just isn’t kept.',
     md_signup: 'Create a free account', md_loading: 'Loading…', md_error: 'Couldn’t load your history just now.',
     md_empty: 'No check-ins yet. Do one and it will show up here.', md_checkin: 'Check in', md_saved: 'Saved to your mood history.', md_see: 'See my mood',
@@ -296,6 +310,20 @@
     calm: ['🎧', 'Sonidos calmantes', 'lluvia, mar, ventilador'],
   });
   Object.assign(S.es, {
+    op_label: '¿Cómo estás hoy?',
+    op_say: ['Muy mal.', 'No muy bien.', 'Normal.', 'Bastante bien.', '¡Muy bien!'],
+    op_bot: [
+      'Siento que haya sido tan difícil, y me alegra que lo digas. ¿Qué ha pasado? Puedes escribirlo, o tocar una opción si te resulta más fácil.',
+      'Suena a algo pesado. ¿Qué lo está haciendo sentir así? Escríbelo, o toca una opción si te resulta más fácil.',
+      'Normal está bien. ¿Hay algo en tu mente, o es más bien un día así, sin más?',
+      'Qué bueno. ¿Qué ha ido bien?',
+      '¡Me encanta! ¿Qué está haciendo que hoy sea un buen día?',
+    ],
+    op_chips: {
+      low: [['Escuela', 'La escuela ha sido muy difícil últimamente.'], ['Amigos', 'Las cosas con mis amigos han estado difíciles.'], ['Familia', 'Las cosas en casa han estado difíciles.'], ['Ansiedad', 'He sentido ansiedad.'], ['Tristeza', 'Me he sentido decaído/a.'], ['No sé por qué', 'No sé por qué, solo me siento raro/a.']],
+      mid: [['Algo me molesta', 'Algo pequeño me ha estado molestando.'], ['Solo cansancio', 'Solo estoy cansado/a.'], ['Aburrimiento', 'Estoy un poco aburrido/a.'], ['Solo charlar', 'Solo quiero charlar.']],
+      good: [['Escuela', 'Algo salió bien en la escuela.'], ['Amigos o familia', 'He pasado buen tiempo con gente que quiero.'], ['Algo que me gusta', 'Me he metido en algo que disfruto mucho.'], ['Un buen día', 'Es simplemente un buen día.']],
+    },
     md_title: 'Mi ánimo', md_signedout: 'Tu historial de ánimo se guarda con una cuenta gratis, para que veas cómo van los días y las semanas. Sin cuenta, el chequeo funciona igual; solo que no se guarda.',
     md_signup: 'Crear una cuenta gratis', md_loading: 'Cargando…', md_error: 'No pudimos cargar tu historial ahora.',
     md_empty: 'Aún no hay chequeos. Haz uno y aparecerá aquí.', md_checkin: 'Chequeo', md_saved: 'Guardado en tu historial de ánimo.', md_see: 'Ver mi ánimo',
@@ -450,7 +478,7 @@
         function stepResult() {
           const mood = get('faces_say')[state.score - 1] + (state.feelings.length ? ': ' + state.feelings.map((f) => f.toLowerCase()).join(', ') : '');
           const nodes = [h('p', { class: 'tresult' }, get('ci_r')[state.score - 1])];
-          const A = acct();
+          const A = canKeep();
           const savedNote = h('p', { class: 'tnote' });
           if (A) {
             nodes.push(savedNote);
@@ -465,7 +493,7 @@
           const talk = btn(tr('talk_about_it'), state.score === 1 ? 'ghost' : 'primary', () => {
             if (say(tr('ci_say', { mood }))) { talk.disabled = true; talk.textContent = tr('sent'); }
           });
-          nodes.push(h('div', { class: 'tactions' }, talk, A ? btn(tr('md_see'), 'ghost', () => mood()) : null, btn(tr('try_tool'), 'ghost', () => { if (!pop) showTools(); })));
+          nodes.push(h('div', { class: 'tactions' }, talk, acct() ? btn(tr('md_see'), 'ghost', () => mood()) : null, btn(tr('try_tool'), 'ghost', () => { if (!pop) showTools(); })));
           setBody(body, nodes, el);
         }
 
@@ -707,6 +735,8 @@
 
     // The signed-in account helper, or null. Tools that save things use it.
     const acct = () => (opts.getUser && opts.getUser() && opts.account) || null;
+    // Mood entries are kept only when signed in and not in a temporary chat.
+    const canKeep = () => (opts.isTemporary && opts.isTemporary() ? null : acct());
     const signupHref = () => 'account.html?mode=signup&lang=' + langKey;
 
     /* ------------------------------- mood history ------------------------------ */
@@ -1054,7 +1084,6 @@
     // tools). No big menu card in the conversation, no duplicate chip row.
     const TOOL_FNS = { checkin, mood, plan, breathe, calm, ground, write, untangle, tell, wins, distract };
     const TOOL_ORDER = ['checkin', 'mood', 'plan', 'breathe', 'calm', 'ground', 'write', 'untangle', 'tell', 'wins', 'distract'];
-    const SUGGEST = ['checkin', 'breathe', 'talk'];
     let pop = null, trigger = null, onOutside = null, onKey = null;
 
     function open(id) {
@@ -1119,17 +1148,43 @@
       thread.querySelectorAll('.followups, .suggest').forEach((n) => n.remove());
     }
 
-    // Three small pills under the greeting, like the quick replies in other
-    // chat-based support apps. They disappear as soon as one is used or the
-    // person sends anything, so they never pile up.
+    // The opening question. Sol asks "How are you doing today?" and five faces
+    // sit under it. A tap is the person's answer: it appears as their message and
+    // Sol's follow-up (asking what is behind a low answer, what is going well
+    // for a good one) is written here, so it works with no AI call and uses no
+    // quota. Tappable starters then lead into the real conversation. Typing an
+    // answer instead goes to the model as usual.
+    const OPEN_ICONS = ['😣', '😕', '😐', '🙂', '😄'];
     function suggestions() {
       clearFollowups();
-      const tiles = get('tiles');
-      const row = h('div', { class: 'suggest', role: 'group' },
-        ...SUGGEST.map((id) => h('button', { class: 'qchip', type: 'button', onclick: () => { clearFollowups(); open(id); } }, tiles[id][0] + ' ' + tiles[id][1])));
+      const faces = get('faces');
+      const row = h('div', { class: 'suggest opening', role: 'group', 'aria-label': tr('op_label') },
+        ...faces.map((label, i) => h('button', { class: 'qchip mood', type: 'button', onclick: () => answerOpening(i + 1) }, OPEN_ICONS[i] + ' ' + label)));
       thread.append(row);
       opts.scroll(row);
       return row;
+    }
+
+    function answerOpening(score) {
+      clearFollowups();
+      opts.localTurn(get('op_say')[score - 1], get('op_bot')[score - 1]);
+      const starters = get('op_chips')[score <= 2 ? 'low' : score === 3 ? 'mid' : 'good'];
+      const rows = [h('div', { class: 'followups', role: 'group' },
+        ...starters.map(([label, text]) => h('button', { class: 'qchip', type: 'button', onclick: () => { if (say(text)) clearFollowups(); } }, label)))];
+      if (score === 1) {
+        rows.push(h('div', { class: 'followups' },
+          h('span', { class: 'tnote' }, tr('ci_help')),
+          h('a', { class: 'qchip', href: 'tel:988' }, opts.t('crisis2')),
+          h('a', { class: 'qchip', href: 'sms:741741&body=HOME' }, opts.t('crisis3'))));
+      }
+      const A = canKeep();
+      if (A) {
+        const note = h('p', { class: 'tnote' });
+        rows.push(h('div', { class: 'followups' }, note));
+        A.saveMood(score, []).then((r) => { if (r && r.ok) note.textContent = tr('md_saved'); else note.parentNode.remove(); });
+      }
+      rows.forEach((r) => thread.append(r));
+      opts.scroll(rows[0]);
     }
 
     function followups() {

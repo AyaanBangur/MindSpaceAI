@@ -138,10 +138,12 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
                     "messages": [{"role": "user", "content": content}],
                 },
             )
-    except Exception:
+    except Exception as exc:
+        log.warning("risk check failed (%s)", type(exc).__name__)
         return "error"
 
     if res.status_code != 200:
+        log.warning("risk check failed (http %s)", res.status_code)
         return "error"
 
     try:
@@ -192,17 +194,20 @@ async def send_to_guide_live(guide_id: str, lang: str, history: list[dict[str, A
                     "messages": [*(history or []), {"role": "user", "content": message}],
                 },
             )
-    except Exception:
+    except Exception as exc:
+        log.warning("reply failed (%s)", type(exc).__name__)
         return make_result("unavailable")
 
     if res.status_code != 200:
+        log.warning("reply failed (http %s)", res.status_code)
         return make_result("unavailable")
 
     try:
         data = res.json()
         reply = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "").strip()
     except Exception:
-        reply = ""
+        data, reply = {}, ""
     if not reply:
+        log.warning("reply failed (empty output, stop_reason=%s)", data.get("stop_reason", "none") if isinstance(data, dict) else "none")
         return make_result("unavailable")
     return make_result("ok", reply)

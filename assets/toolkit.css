@@ -202,3 +202,8 @@
 .mbar.empty{background:rgba(31,59,62,.12);}
 .mday{font-size:11px; color:var(--sand-dim);}
 .cm-vol{width:100%; accent-color:var(--amber-deep); margin:2px 0 6px;}
+
+/* ---- opening check-in ---- */
+a.qchip{text-decoration:none; display:inline-block;}
+.suggest.opening .qchip.mood{font-size:14px; padding:8px 14px;}
+.followups .tnote{margin:0; align-self:center;}

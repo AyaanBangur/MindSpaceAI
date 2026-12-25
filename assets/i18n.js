@@ -241,11 +241,11 @@
       zh: '那你自己现在怎么样？如果这其中有一部分也和你有关，你可以在这里说出来。我还在这里。',
     },
     opener: {
-      en: 'Hi, I’m {name}. No pressure, I’m just here if you want to talk. What’s on your mind?',
-      es: 'Hola, soy {name}. Sin presión, estoy aquí si quieres hablar. ¿Qué tienes en mente?',
-      fr: 'Bonjour, je suis {name}. Aucune pression, je suis simplement là si vous voulez parler. Qu’avez-vous en tête ?',
-      hi: 'नमस्ते, मैं {name} हूं। कोई दबाव नहीं, अगर आप बात करना चाहें तो मैं यहां हूं। आपके मन में क्या है?',
-      zh: '你好，我是 {name}。不用有压力，如果你想聊聊，我一直在这里。你现在在想什么？',
+      en: 'Hey, I’m {name}. How are you doing today? This is a free space, so say as much or as little as you like.',
+      es: 'Hola, soy {name}. ¿Cómo estás hoy? Este es un espacio libre, di tanto o tan poco como quieras.',
+      fr: 'Bonjour, je suis {name}. Comment allez-vous aujourd’hui ? C’est un espace libre : dites-en autant ou aussi peu que vous voulez.',
+      hi: 'नमस्ते, मैं {name} हूं। आज आप कैसे हैं? यह एक खुली जगह है, जितना चाहें उतना कहें।',
+      zh: '你好，我是 {name}。你今天过得怎么样？这里是一个自由的空间，想说多少都可以。',
     },
     voice_preview_greeting: {
       en: 'Hi, I’m {name}. No pressure, I’m just here if you want to talk.',

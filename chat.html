@@ -771,6 +771,17 @@ speak(opener);
 /* ---------------- toolkit (tap-based tools, see assets/toolkit.js) ---------------- */
 // Lets a tool send text as if it had been typed. It goes through deliver(),
 // so it gets the same risk screening as any other message.
+// A turn the page answers itself (the opening check-in tap): shown as the person's
+// message and Sol's reply, and kept in the history so the model has the context
+// when the conversation carries on. Nothing is sent to the server.
+function localTurn(userText, botText){
+  document.querySelectorAll('.acct-nudge').forEach((n) => n.remove());
+  addMessage(userText, 'user');
+  conversationHistory.push({ role: 'user', content: userText });
+  addMessage(botText, 'bot');
+  conversationHistory.push({ role: 'assistant', content: botText });
+  speak(Rich.stripRich(botText));
+}
 function say(text){
   if(sending) return false;
   addMessage(text, 'user');
@@ -784,6 +795,8 @@ const toolkit = window.MindspaceToolkit.create({
   t: (key) => t(lang, key),
   scroll: scrollToEnd,
   say,
+  localTurn,
+  isTemporary: () => temporaryMode,
   focusInput: () => input.focus(),
   popoverHost: document.querySelector('.composer-row'),
   account: window.MindspaceAccount,

@@ -217,6 +217,48 @@ class BrowserPreflight(AccountTestCase):
             self.assertIsNone(evil.headers.get("access-control-allow-origin"), (method, path))
 
 
+class OpeningConversation(unittest.TestCase):
+    """The chat opens with Sol asking how the person is doing. The model never
+    sees that greeting, so its instructions have to say how to follow up on the
+    answer. This guards against the guidance being dropped in a later edit."""
+
+    def test_every_guide_and_language_is_told_how_to_follow_up_on_the_opening_answer(self):
+        from prompts import GUIDE_TONE, LANG_NAMES, system_prompt
+        for guide in GUIDE_TONE:
+            for lang in LANG_NAMES:
+                text = " ".join(system_prompt(guide, lang).split())  # ignore line wraps
+                self.assertIn("The opening.", text, (guide, lang))
+                for needle in ("Low (", "Okay or guarded", "Good or great", "free space"):
+                    self.assertIn(needle, text, (guide, lang, needle))
+
+    def test_low_answers_are_met_with_an_invitation_not_advice_and_good_answers_are_not_turned_into_problems(self):
+        from prompts import system_prompt
+        text = " ".join(system_prompt("sol", "en").split())  # ignore line wraps
+        self.assertIn("no advice yet", text)
+        self.assertIn("do not turn it into a problem", text)
+
+
+class FailureLogs(unittest.IsolatedAsyncioTestCase):
+    """When a reply or a safety check fails the log must say why (a status or an
+    error type, so an outage can be told from a rate limit), and must never
+    contain what the person wrote."""
+
+    async def test_the_log_says_why_but_never_what_was_said(self):
+        from tests.fakehttp import PROVIDERS, run_pipeline, simulate
+        secret = "zebrafish-private-thought"
+        for provider in PROVIDERS:
+            for sim, expected in (({"reply": "http_429"}, "reply failed (http 429)"),
+                                  ({"reply": "timeout"}, "reply failed (ReadTimeout)"),
+                                  ({"risk": "http_503"}, "risk check failed (http 503)")):
+                with self.subTest(provider=provider, sim=sim):
+                    with self.assertLogs("uvicorn.error", level="WARNING") as logs, simulate(provider, sim):
+                        result = await run_pipeline(provider, "en", [], f"not doing great, {secret}")
+                    self.assertEqual(result["status"], "unavailable")
+                    text = "\n".join(logs.output)
+                    self.assertIn(expected, text)
+                    self.assertNotIn(secret, text)
+
+
 class ChatSearch(AccountTestCase):
     def setUp(self):
         super().setUp()

@@ -61,6 +61,14 @@ def _headers() -> dict[str, str]:
     return {"Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY or ""}
 
 
+def _finish_reason(body: Any) -> str:
+    """Why Gemini stopped (STOP, MAX_TOKENS, SAFETY...), for the log only."""
+    try:
+        return str(body["candidates"][0].get("finishReason", "none"))
+    except Exception:
+        return "none"
+
+
 def _extract_text(data: dict) -> str:
     candidates = data.get("candidates") or []
     if not candidates:
@@ -157,10 +165,12 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
                     "generationConfig": {"maxOutputTokens": 512, "temperature": 0},
                 },
             )
-    except Exception:
+    except Exception as exc:
+        log.warning("risk check failed (%s)", type(exc).__name__)
         return "error"
 
     if res.status_code != 200:
+        log.warning("risk check failed (http %s)", res.status_code)
         return "error"
 
     try:
@@ -202,18 +212,22 @@ async def send_to_guide_gemini(guide_id: str, lang: str, history: list[dict[str,
                     "generationConfig": {"maxOutputTokens": 600, "thinkingConfig": {"thinkingBudget": 0}},
                 },
             )
-    except Exception:
+    except Exception as exc:
+        log.warning("reply failed (%s)", type(exc).__name__)
         return make_result("unavailable")
 
     if res.status_code != 200:
+        log.warning("reply failed (http %s)", res.status_code)
         return make_result("unavailable")
 
     try:
-        reply = _extract_text(res.json()).strip()
+        body = res.json()
+        reply = _extract_text(body).strip()
     except Exception:
-        reply = ""
+        body, reply = {}, ""
     # Empty candidates (e.g. the provider's own filter blocked the reply)
     # must never reach the user as a blank bubble.
     if not reply:
+        log.warning("reply failed (empty output, finishReason=%s)", _finish_reason(body))
         return make_result("unavailable")
     return make_result("ok", reply)
