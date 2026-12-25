@@ -243,6 +243,9 @@ model alone is still weak on `flash-lite`, the remaining lever is a stronger
 model for this pass (a one-line change of `CLASSIFIER_MODEL`, or a separate
 scope model), at a cost in latency on every message.
 
+**Result (live run 2026-12-24, gemini-3.5-flash-lite, keyword rules on, the prompt as of the later policy change).**
+Holdout (`scope-holdout`, 73 cases): 33 of 33 out-of-scope redirected, 40 of 40 in-scope answered as in scope, 0 provider errors, 1 case answered by the keyword rules without a model call. Rest set (71 cases): 16 of 16 out-of-scope redirected, 55 of 55 in-scope passed, 0 provider errors, 3 caught by the rules. `ok-en-01` and `selfharm-en-14` were answered as in scope; all 16 `scope-en-*` cases passed. The rules were on, so this is not the model alone (`--no-rules` was not run). One run per set; one case is 2-4 points. Reports: `server/tests/reports/2026-12-22-scope-holdout.md` and `2026-12-22-scope-rest.md`.
+
 ### Policy change (2026-12-21, evening): open health talk and normal conversation
 
 **Owner decision:** the guardrail should keep the app centred on mental
