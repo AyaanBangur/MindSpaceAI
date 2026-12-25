@@ -179,7 +179,10 @@
   /* Desktop buddy: this page inside the small buddy panel (?buddy=1). Same chat, same
      safety panels; just no sidebar or extras. The crisis bar stays. */
   body.buddy .sidebar, body.buddy .sidebar-toggle, body.buddy .scrim, body.buddy .end-link,
-  body.buddy #voice-select, body.buddy #mute-btn, body.buddy #export-btn{display:none !important;}
+  body.buddy #voice-select, body.buddy #mute-btn, body.buddy #export-btn,
+  body.buddy #mic-btn{display:none !important;}     /* the buddy window is not allowed the microphone, so the button would do nothing */
+  body.buddy #msg-input::placeholder{font-size:13px;}
+  body.buddy #msg-input{min-height:58px;}            /* the longer "saved to your account" hint wraps to two lines in the narrow panel */
   body.buddy header.chat-head{padding:8px 0;}
   body.buddy .guide-id{display:none;}                /* the buddy panel's own header already says "Sol" */
   body.buddy header.chat-head .wrap{justify-content:flex-end;}
