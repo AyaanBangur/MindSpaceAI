@@ -3,118 +3,138 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>History · MindSpace</title>
-<meta name="description" content="Chats you chose to save, kept only on this device: no account, no server.">
+<title>Your progress · MindSpace</title>
+<meta name="description" content="Your own mood check-ins and saved chats, visible only to you when you are signed in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/avatar.css">
+<link rel="stylesheet" href="assets/gate.css">
 <style>
   :root{
-  --night:#EAF5F6;
-  --night-2:#FFFFFF;
-  --night-3:#D2ECEA;
-  --sand:#1F3B3E;
-  --sand-dim:#5C7A7D;
-  --amber:#3FB6AE;
-  --amber-deep:#2E948D;
-  --sage:#6FBF8B;
-  --lavender:#8FA8D9;
-  --sun:#FFC978;
-  --line:rgba(31,59,62,0.14);
-  --grad:linear-gradient(135deg, var(--amber) 0%, var(--sage) 55%, var(--lavender) 100%);
-  --radius:18px;
-  --font-display:'Fraunces', Georgia, serif;
-  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-}
+    --night:#EAF5F6; --night-2:#FFFFFF; --night-3:#D2ECEA;
+    --sand:#1F3B3E; --sand-dim:#5C7A7D;
+    --amber:#3FB6AE; --amber-deep:#2E948D; --sage:#6FBF8B; --lavender:#8FA8D9;
+    --line:rgba(31,59,62,0.14); --grid:rgba(31,59,62,0.09);
+    --grad:linear-gradient(135deg, var(--amber) 0%, var(--sage) 55%, var(--lavender) 100%);
+    --radius:18px;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* chart marks: one hue (the brand teal, stepped dark enough to clear 3:1 on white), plus the text ink for the trend line */
+    --bar:#2E948D; --bar-dim:#BFE3E0; --trend:#1F3B3E;
+  }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    background:var(--night);
-    color:var(--sand);
-    font-family:var(--font-body);
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{margin:0; background:var(--night); color:var(--sand); font-family:var(--font-body); line-height:1.55; -webkit-font-smoothing:antialiased;}
   a{color:inherit;}
-  img,svg{max-width:100%;display:block;}
-  .wrap{max-width:820px;margin:0 auto;padding:0 24px;}
+  .wrap{max-width:900px; margin:0 auto; padding:0 24px;}
 
-  .crisis-bar{
-    position:sticky; top:0; z-index:100;
-    background:var(--grad); color:#fff;
-    font-weight:600; font-size:14px;
-  }
-  .crisis-bar .wrap{
-    max-width:1080px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
-    gap:6px 18px; padding:9px 24px; text-align:center;
-  }
-  .crisis-bar a{ text-decoration:underline; text-underline-offset:2px; white-space:nowrap;}
+  .crisis-bar{position:sticky; top:0; z-index:100; background:var(--grad); color:#fff; font-weight:600; font-size:14px;}
+  .crisis-bar .wrap{max-width:1080px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 18px; padding:9px 24px; text-align:center;}
+  .crisis-bar a{text-decoration:underline; text-underline-offset:2px; white-space:nowrap;}
   .crisis-bar .sep{opacity:.55;}
 
   header.site{padding:22px 0 10px; border-bottom:1px solid var(--line);}
   header.site .wrap{max-width:1080px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;}
   .logo{display:flex; align-items:center; gap:9px; font-family:var(--font-display); font-size:20px; letter-spacing:.01em; text-decoration:none;}
-  .logo .moon{width:20px;height:20px;flex:none;}
+  .logo .moon{width:20px; height:20px; flex:none;}
   .nav-links{display:flex; align-items:center; gap:22px; font-size:14px; font-weight:500;}
   .nav-links a{text-decoration:none; opacity:.85;}
   .nav-links a:hover{opacity:1;}
   .nav-links a[aria-current="page"]{opacity:1; color:var(--amber-deep);}
 
-  main{padding:56px 0 40px;}
-  .section-eyebrow{font-size:13px; font-weight:600; color:var(--amber); letter-spacing:.04em; text-transform:uppercase; margin-bottom:10px;}
-  h1{font-family:var(--font-display); font-weight:500; font-size:clamp(28px,4vw,38px); margin:0 0 12px; letter-spacing:-.01em;}
-  .lede{color:var(--sand-dim); font-size:16px; max-width:60ch; margin:0 0 36px;}
+  main{padding:44px 0 40px;}
+  .eyebrow{font-size:13px; font-weight:600; color:var(--amber-deep); letter-spacing:.04em; text-transform:uppercase; margin-bottom:10px;}
+  h1{font-family:var(--font-display); font-weight:500; font-size:clamp(28px,4vw,38px); margin:0 0 10px; letter-spacing:-.01em;}
+  h2{font-family:var(--font-display); font-weight:500; font-size:21px; margin:0 0 4px;}
+  .lede{color:var(--sand-dim); font-size:16px; max-width:60ch; margin:0 0 6px;}
+  .private{color:var(--sand-dim); font-size:13px; margin:0 0 30px; display:flex; align-items:center; gap:7px;}
+  .private::before{content:"🔒"; font-size:12px;}
 
-  .history-toolbar{display:flex; justify-content:flex-end; margin-bottom:18px;}
-  .btn-clear{
-    background:transparent; border:1px solid var(--line); color:var(--sand-dim);
-    font-family:var(--font-body); font-size:13px; font-weight:600;
-    padding:8px 16px; border-radius:999px; cursor:pointer;
-  }
-  .btn-clear:hover{border-color:var(--amber-deep); color:var(--amber-deep);}
-  .btn-clear[hidden]{display:none;}
+  .state{background:var(--night-2); border:1px dashed var(--line); border-radius:var(--radius); padding:34px 26px; text-align:center; color:var(--sand-dim);}
+  .state h2{color:var(--sand);}
+  .state p{margin:6px auto 16px; max-width:46ch;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; font:inherit; font-size:15px; font-weight:600; padding:12px 22px; border-radius:999px; border:1px solid var(--line); background:var(--night-2); color:var(--sand); text-decoration:none; cursor:pointer;}
+  .btn.primary{background:var(--grad); color:#fff; border-color:transparent;}
+  .btn:hover{border-color:var(--amber);}
+  .btn:focus-visible, summary:focus-visible, .slot:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
 
-  .empty-state{
-    background:var(--night-2); border:1px dashed var(--line); border-radius:var(--radius);
-    padding:36px 28px; text-align:center; color:var(--sand-dim); font-size:15px;
-  }
+  /* stat tiles */
+  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:20px;}
+  .tile{background:var(--night-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
+  .tile .label{font-size:13px; color:var(--sand-dim); margin:0 0 6px;}
+  .tile .value{font-family:var(--font-display); font-size:32px; line-height:1.1; margin:0; font-weight:500;}
+  .tile .value small{font-family:var(--font-body); font-size:13px; color:var(--sand-dim); font-weight:500; margin-left:6px;}
+  .tile .sub{font-size:12.5px; color:var(--sand-dim); margin:6px 0 0;}
 
-  .session-list{display:flex; flex-direction:column; gap:14px;}
-  .session-card{
-    background:var(--night-2); border:1px solid var(--line); border-radius:var(--radius);
-    padding:20px 22px;
-  }
-  .session-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
-  .session-avatar{flex:none;}
-  .session-meta{flex:1; min-width:160px;}
-  .session-meta h3{font-family:var(--font-display); font-weight:500; font-size:17px; margin:0 0 2px;}
-  .session-meta .sub{font-size:12.5px; color:var(--sand-dim);}
-  .session-actions{display:flex; gap:8px; flex-wrap:wrap;}
-  .session-actions button, .session-actions a{
-    font-family:var(--font-body); font-size:12.5px; font-weight:600;
-    padding:7px 14px; border-radius:999px; cursor:pointer; text-decoration:none;
-    border:1px solid var(--line); background:transparent; color:var(--sand);
-  }
-  .session-actions button:hover, .session-actions a:hover{border-color:var(--amber); color:var(--amber);}
-  .session-actions .delete:hover{border-color:#D9534F; color:#D9534F;}
+  /* chart cards */
+  .card{background:var(--night-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px 16px; margin-bottom:16px;}
+  .card > p.note{font-size:13.5px; color:var(--sand-dim); margin:0 0 14px; max-width:62ch;}
+  .plot{display:grid; grid-template-columns:50px 1fr; align-items:stretch;}
+  .yaxis{position:relative; height:170px; margin-top:22px;}
+  .yaxis span{position:absolute; right:10px; transform:translateY(50%); font-size:11.5px; color:var(--sand-dim); white-space:nowrap;}
+  .area{position:relative; height:170px; margin-top:22px; border-bottom:1px solid var(--line);}
+  .gridline{position:absolute; left:0; right:0; height:1px; background:var(--grid);}
+  .cols{position:absolute; inset:0; display:flex; align-items:flex-end;}
+  .slot{flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; padding:0 1px; min-width:0;}
+  .bar{position:relative; width:min(100%,24px); background:var(--bar); border-radius:4px 4px 0 0; min-height:2px;}
+  .slot.quiet .bar{display:none;}
+  .slot:hover .bar{filter:brightness(.92);}
+  .barval{position:absolute; bottom:100%; left:50%; transform:translateX(-50%); font-size:11.5px; font-weight:600; color:var(--sand); padding-bottom:3px; white-space:nowrap;}
+  .trend{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;}
+  .trend path{fill:none; stroke:var(--trend); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke;}
+  .xaxis{position:relative; height:20px; margin-top:6px;}
+  .xaxis span{position:absolute; top:0; font-size:11.5px; color:var(--sand-dim); white-space:nowrap;}
+  .legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--sand-dim); margin:10px 0 0;}
+  .legend i{display:inline-block; vertical-align:middle; margin-right:6px;}
+  .legend .k-bar{width:10px; height:10px; border-radius:2px; background:var(--bar);}
+  .legend .k-line{width:16px; height:0; border-top:2px solid var(--trend);}
 
-  .transcript{
-    margin-top:16px; padding-top:16px; border-top:1px solid var(--line);
-    display:none; flex-direction:column; gap:10px;
-  }
-  .transcript.show{display:flex;}
-  .transcript .msg{max-width:82%; padding:10px 14px; border-radius:14px; font-size:14px;}
-  .transcript .msg.bot{align-self:flex-start; background:var(--night-3); border-bottom-left-radius:4px;}
-  .transcript .msg.user{align-self:flex-end; background:var(--night); border:1px solid var(--line); border-bottom-right-radius:4px;}
+  /* feelings list */
+  .feel{display:grid; gap:9px; margin:4px 0 6px;}
+  .feel-row{display:grid; grid-template-columns:minmax(80px,140px) 1fr 28px; align-items:center; gap:10px; font-size:14px;}
+  .feel-track{height:14px;}
+  .feel-bar{height:100%; background:var(--bar); border-radius:0 4px 4px 0; min-width:3px;}
+  .feel-n{font-size:13px; color:var(--sand-dim); font-variant-numeric:tabular-nums;}
+
+  details.tbl{margin-top:12px; font-size:13px;}
+  details.tbl summary{cursor:pointer; color:var(--sand-dim); width:max-content;}
+  details.tbl table{border-collapse:collapse; margin-top:8px; width:100%; max-width:420px;}
+  details.tbl th, details.tbl td{text-align:left; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); font-weight:400;}
+  details.tbl th{color:var(--sand-dim); font-weight:600;}
+
+  .care{background:#F3F8EF; border:1px solid rgba(111,191,139,.45); border-radius:var(--radius); padding:16px 20px; margin-bottom:16px; font-size:14.5px;}
+  .care p{margin:0 0 10px;}
+  .care a{font-weight:600; margin-right:14px;}
+
+  .chats{list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px;}
+  .chats li{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--night);}
+  .chats .t{font-weight:600; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chats .d{font-size:12.5px; color:var(--sand-dim);}
+  .chats a.open{font-size:13px; font-weight:600; text-decoration:none; color:var(--amber-deep); white-space:nowrap;}
+  .chats a.open:hover{text-decoration:underline;}
+
+  .foot-actions{margin-top:22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:13.5px; color:var(--sand-dim);}
+  .linkbtn{font:inherit; font-size:13.5px; background:none; border:0; padding:0; color:var(--sand-dim); text-decoration:underline; cursor:pointer;}
+  .linkbtn:hover{color:#B3433F;}
+
+  .tip{position:fixed; z-index:200; pointer-events:none; background:var(--sand); color:#fff; font-size:12.5px; padding:6px 10px; border-radius:8px; max-width:240px; box-shadow:0 8px 22px -10px rgba(31,59,62,.6);}
+  .tip[hidden]{display:none;}
 
   footer{border-top:1px solid var(--line); padding:44px 0 40px; margin-top:20px;}
   footer .wrap{max-width:1080px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px;}
   .foot-col h4{font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--sand-dim); margin:0 0 12px;}
   .foot-col a{display:block; text-decoration:none; font-size:14px; margin-bottom:8px; opacity:.9;}
-  .foot-col a:hover{opacity:1; color:var(--amber);}
+  .foot-col a:hover{opacity:1; color:var(--amber-deep);}
   .foot-legal{max-width:1080px; margin:30px auto 0; padding:24px 24px 0; font-size:12.5px; color:var(--sand-dim); border-top:1px solid var(--line);}
 
+  @media (max-width:560px){
+    .wrap{padding:0 16px;}
+    .card{padding:16px 14px 12px;}
+    .plot{grid-template-columns:44px 1fr;}
+    .feel-row{grid-template-columns:minmax(70px,110px) 1fr 24px;}
+    .tiles{grid-template-columns:1fr 1fr; gap:10px;}
+    .tile{padding:14px;}
+    .tile .value{font-size:28px;}
+  }
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
 </style>
 </head>
@@ -142,7 +162,9 @@
         </a>
         <div class="nav-links">
           <a href="resources.html" data-i18n="nav_resources">Resources</a>
-          <a href="history.html" aria-current="page" data-i18n="nav_history">History</a>
+          <a href="history.html" aria-current="page" data-in data-i18n="nav_history">History</a>
+          <span class="nav-user" data-in><span class="nav-dot" aria-hidden="true"></span><span data-username></span></span>
+          <button type="button" id="nav-logout" class="linklike" data-in data-i18n="nav_logout">Log out</button>
         </div>
       </nav>
     </div>
@@ -150,16 +172,13 @@
 
   <main>
     <div class="wrap">
-      <div class="section-eyebrow" data-i18n="history_eyebrow">Your progress</div>
-      <h1 data-i18n="history_h2">Past chats, saved only on this device.</h1>
-      <p class="lede" data-i18n="history_p">MindSpace never creates accounts and never sends chats to a server to store them. If you turned on "Save this chat" during a conversation, it stays here, in this browser, until you delete it.</p>
+      <div class="eyebrow" data-i18n="history_eyebrow">Your progress</div>
+      <h1 data-i18n="hist_h">How you’ve been feeling</h1>
+      <p class="lede" data-i18n="hist_p">Built from your own check-ins, so only you see it. It’s a gentle picture, not a diagnosis.</p>
+      <p class="private" data-i18n="hist_private">Only you can see this page.</p>
 
-      <div class="history-toolbar">
-        <button type="button" class="btn-clear" id="clear-all-btn" data-i18n="history_clear_all" hidden>Clear all history</button>
-      </div>
-
-      <div id="empty-state" class="empty-state" data-i18n="history_empty" hidden>No saved chats yet.</div>
-      <div id="session-list" class="session-list"></div>
+      <div id="state" class="state" role="status" data-i18n="hist_loading">Loading…</div>
+      <div id="dash" hidden></div>
     </div>
   </main>
 
@@ -177,88 +196,260 @@
     </div>
   </footer>
 
-<script src="assets/guides.js"></script>
-<script src="assets/avatar.js"></script>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+
 <script src="assets/i18n.js"></script>
-<script src="assets/history.js"></script>
+<script src="assets/i18n-account.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/progress-calc.js"></script>
 <script>
-const { GUIDES, getGuide } = window.MindspaceGuides;
 const { t } = window.MindspaceI18n;
-const currentLang = localStorage.getItem('mindspace_lang') || 'en';
+const A = window.MindspaceAccount;
+const lang = localStorage.getItem('mindspace_lang') || 'en';
+const tr = (k, v) => t(lang, k, v);
 
-document.querySelectorAll('[data-i18n]').forEach(el=>{
-  el.textContent = t(currentLang, el.getAttribute('data-i18n'));
-});
-document.documentElement.lang = currentLang;
+document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.getAttribute('data-i18n')); });
+document.documentElement.lang = lang;
 
-function fmtDate(ts){
-  try{
-    return new Date(ts).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
-  }catch(e){ return ''; }
-}
+const stateEl = document.getElementById('state');
+const dash = document.getElementById('dash');
+const tip = document.getElementById('tip');
 
-function render(){
-  const sessions = window.MindspaceHistory.listSessions();
-  const list = document.getElementById('session-list');
-  const empty = document.getElementById('empty-state');
-  const clearAllBtn = document.getElementById('clear-all-btn');
-
-  clearAllBtn.hidden = sessions.length === 0;
-  empty.hidden = sessions.length > 0;
-
-  list.innerHTML = sessions.map(s => {
-    const guide = getGuide(s.guideId);
-    const count = s.messages.length;
-    return `
-      <div class="session-card" data-id="${s.id}">
-        <div class="session-top">
-          <div class="session-avatar">${window.MindspaceAvatar.render(guide, 44)}</div>
-          <div class="session-meta">
-            <h3>${s.guideName || guide.name[currentLang]}</h3>
-            <p class="sub">${fmtDate(s.updatedAt)} · ${count} ${t(currentLang,'history_messages')}</p>
-          </div>
-          <div class="session-actions">
-            <button type="button" class="view-btn" data-id="${s.id}">${t(currentLang,'history_view')}</button>
-            <a class="continue-link" href="chat.html?guide=${s.guideId}&lang=${s.lang || currentLang}">${t(currentLang,'history_continue')}</a>
-            <button type="button" class="delete" data-id="${s.id}">${t(currentLang,'history_delete')}</button>
-          </div>
-        </div>
-        <div class="transcript" id="transcript-${s.id}">
-          ${s.messages.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join('')}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  list.querySelectorAll('.view-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const el = document.getElementById(`transcript-${btn.dataset.id}`);
-      const showing = el.classList.toggle('show');
-      btn.textContent = showing ? t(currentLang,'history_hide') : t(currentLang,'history_view');
-    });
+/* ---------- tiny DOM helper: everything user-derived goes in as text, never as markup ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  Object.entries(props || {}).forEach(([k, v]) => {
+    if (v == null || v === false) return;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
   });
-  list.querySelectorAll('.delete').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      if(!confirm(t(currentLang,'history_delete_one_confirm'))) return;
-      window.MindspaceHistory.deleteSession(btn.dataset.id);
-      render();
+  kids.flat().forEach((c) => { if (c != null && c !== false) el.append(c); });
+  return el;
+}
+const fmt1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+const dateFmt = (d, opts) => { try { return new Intl.DateTimeFormat(lang, opts).format(d); } catch (e) { return ''; } };
+
+/* ---------- tooltip (one shared element; hover, touch and keyboard focus) ---------- */
+function showTip(target) {
+  const text = target.getAttribute('data-tip');
+  if (!text) return;
+  tip.textContent = text;
+  tip.hidden = false;
+  const r = target.getBoundingClientRect();
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+  const top = r.top - hh - 8 < 4 ? r.bottom + 8 : r.top - hh - 8;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+document.addEventListener('pointerover', (e) => { const s = e.target.closest && e.target.closest('[data-tip]'); if (s) showTip(s); else hideTip(); });
+document.addEventListener('focusin', (e) => { const s = e.target.closest && e.target.closest('[data-tip]'); if (s) showTip(s); });
+document.addEventListener('focusout', hideTip);
+window.addEventListener('scroll', hideTip, { passive: true });
+
+/* ---------- a column chart: HTML columns (responsive), SVG only for the trend line ---------- */
+// items: [{ avg: number|null, tip: string }]  labels: { index: text }  trend: [number|null]
+function columnChart({ items, labels, trend, valueLabels, ariaLabel, centerAll }) {
+  const n = items.length;
+  const cols = h('div', { class: 'cols' }, items.map((it) =>
+    h('div', { class: 'slot' + (it.avg == null ? ' quiet' : ''), 'data-tip': it.tip, tabindex: it.avg == null ? null : '0' },
+      it.avg == null ? null : h('div', { class: 'bar', style: `height:${(it.avg / 5) * 100}%` },
+        valueLabels ? h('span', { class: 'barval' }, fmt1(it.avg)) : null))));
+
+  const area = h('div', { class: 'area' }, [1, 2, 3, 4, 5].map((v) => h('div', { class: 'gridline', style: `bottom:${(v / 5) * 100}%` })), cols);
+
+  if (trend) {
+    // viewBox is (n columns wide) x (5 tall), stretched over the plot; the stroke stays 2px.
+    let d = '', pen = false;
+    trend.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + (i + 0.5).toFixed(3) + ' ' + (5 - v).toFixed(3) + ' ';
+      pen = true;
     });
-  });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'trend');
+    svg.setAttribute('viewBox', `0 0 ${n} 5`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d.trim());
+    svg.append(path);
+    area.append(svg);
+  }
+
+  const yaxis = h('div', { class: 'yaxis', 'aria-hidden': 'true' },
+    [[1, 'hc_rough'], [3, 'hc_okay'], [5, 'hc_great']].map(([v, k]) => h('span', { style: `bottom:${(v / 5) * 100}%` }, tr(k))));
+
+  const xaxis = h('div', { class: 'xaxis', 'aria-hidden': 'true' }, Object.entries(labels).map(([i, text]) => {
+    const idx = Number(i);
+    const pos = !centerAll && idx === 0 ? 'left:0' : !centerAll && idx === n - 1 ? 'right:0' : `left:${((idx + 0.5) / n) * 100}%; transform:translateX(-50%)`;
+    return h('span', { style: pos }, text);
+  }));
+
+  return h('div', { class: 'plot', role: 'img', 'aria-label': ariaLabel },
+    yaxis, h('div', null, area, xaxis));
 }
 
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+function tableOf(headers, rows) {
+  return h('details', { class: 'tbl' }, h('summary', null, tr('hc_table')),
+    h('table', null,
+      h('thead', null, h('tr', null, headers.map((x) => h('th', { scope: 'col' }, x)))),
+      h('tbody', null, rows.map((r) => h('tr', null, r.map((c) => h('td', null, String(c))))))));
 }
 
-document.getElementById('clear-all-btn').addEventListener('click', ()=>{
-  if(!confirm(t(currentLang,'history_clear_confirm'))) return;
-  window.MindspaceHistory.clearAll();
-  render();
-});
+function card(title, note, ...rest) {
+  return h('section', { class: 'card' }, h('h2', null, title), h('p', { class: 'note' }, note), ...rest);
+}
 
-render();
+// "3.0 out of 5 · 1 check-in" / "2 check-ins"
+function tip3({ label, avg, n }) { return tr('hc_tip', { label, avg, n, unit: tr(n === 1 ? 'hc_unit_one' : 'hc_unit_many') }); }
+
+/* ---------- the dashboard ---------- */
+function render(moods, chats) {
+  const r = window.MindspaceProgress.compute(moods, Date.now());
+  const out = [];
+
+  if (!r.hasData) {
+    out.push(h('div', { class: 'state' },
+      h('h2', null, tr('hist_empty_h')),
+      h('p', null, tr('hist_empty_p')),
+      h('a', { class: 'btn primary', href: `chat.html?guide=sol&lang=${lang}` }, tr('cta_primary'))));
+  } else {
+    // --- stat tiles
+    const sign = (d) => (d > 0.049 ? '+' : d < -0.049 ? '−' : '') + fmt1(Math.abs(d));
+    const trendSentence = r.direction === 'up' ? tr('hs_up') : r.direction === 'down' ? tr('hs_down') : r.direction === 'same' ? tr('hs_same') : tr('hs_none');
+    out.push(h('div', { class: 'tiles' },
+      h('div', { class: 'tile' }, h('p', { class: 'label' }, tr('hs_checkins')), h('p', { class: 'value' }, String(r.checkins30))),
+      h('div', { class: 'tile' }, h('p', { class: 'label' }, tr('hs_avg')),
+        h('p', { class: 'value' }, r.avg30 == null ? '—' : fmt1(r.avg30), r.avg30 == null ? null : h('small', null, tr('hs_avg_unit')))),
+      h('div', { class: 'tile' }, h('p', { class: 'label' }, tr('hs_trend')),
+        h('p', { class: 'value' }, r.delta == null ? '—' : sign(r.delta)), h('p', { class: 'sub' }, trendSentence)),
+      h('div', { class: 'tile' }, h('p', { class: 'label' }, tr('hs_bright')), h('p', { class: 'value' }, String(r.brightDays)),
+        h('p', { class: 'sub' }, tr('hs_bright_sub', { n: r.brightDays, m: r.daysTracked })))));
+
+    // --- a kind note when things look heavy
+    if (r.direction === 'down' || (r.checkins30 >= 3 && r.avg30 < 2.5)) {
+      out.push(h('div', { class: 'care' }, h('p', null, tr('hist_care')),
+        h('a', { href: 'tel:988' }, tr('crisis2')), h('a', { href: 'resources.html' }, tr('nav_resources'))));
+    }
+
+    // --- day by day (30 days) with a 7-day average line
+    const days = r.days;
+    const dayLabel = (d) => dateFmt(d.date, { month: 'short', day: 'numeric' });
+    out.push(card(tr('hc_daily_h'), tr('hc_daily_p'),
+      columnChart({
+        items: days.map((d) => ({
+          avg: d.avg,
+          tip: d.avg == null ? `${dateFmt(d.date, { weekday: 'short', month: 'short', day: 'numeric' })}: ${tr('hc_no_checkin')}`
+            : tip3({ label: dateFmt(d.date, { weekday: 'short', month: 'short', day: 'numeric' }), avg: fmt1(d.avg), n: d.n }),
+        })),
+        labels: { 0: dayLabel(days[0]), 7: dayLabel(days[7]), 14: dayLabel(days[14]), 21: dayLabel(days[21]), 29: dayLabel(days[29]) },
+        trend: days.map((d) => d.trend),
+        ariaLabel: tr('hc_daily_h'),
+      }),
+      h('p', { class: 'legend' },
+        h('span', null, h('i', { class: 'k-bar' }), tr('hc_legend_bars')),
+        h('span', null, h('i', { class: 'k-line' }), tr('hc_legend_line'))),
+      tableOf([tr('hc_col_day'), tr('hc_col_avg'), tr('hc_col_n')],
+        days.filter((d) => d.n > 0).map((d) => [dateFmt(d.date, { weekday: 'short', month: 'short', day: 'numeric' }), fmt1(d.avg), d.n]))));
+
+    // --- week by week (8 weeks)
+    const weekName = (w) => (w.weeksAgo === 0 ? tr('hc_this_week') : tr('hc_weeks_ago', { n: w.weeksAgo }));
+    out.push(card(tr('hc_weekly_h'), tr('hc_weekly_p'),
+      columnChart({
+        items: r.weeks.map((w) => ({
+          avg: w.avg,
+          tip: w.avg == null ? `${weekName(w)}: ${tr('hc_no_checkin')}` : tip3({ label: weekName(w), avg: fmt1(w.avg), n: w.n }),
+        })),
+        labels: { 0: weekName(r.weeks[0]), 4: weekName(r.weeks[4]), 7: weekName(r.weeks[7]) },
+        valueLabels: true,
+        ariaLabel: tr('hc_weekly_h'),
+      }),
+      tableOf([tr('hc_col_week'), tr('hc_col_avg'), tr('hc_col_n')],
+        r.weeks.filter((w) => w.n > 0).map((w) => [weekName(w), fmt1(w.avg), w.n]))));
+
+    // --- which weekdays feel better (only once there is enough to say anything)
+    if (r.weekdayEnough) {
+      const names = Array.from({ length: 7 }, (_, i) => dateFmt(new Date(2024, 0, 1 + i), { weekday: 'short' })); // 1 Jan 2024 was a Monday
+      out.push(card(tr('hc_wd_h'), tr('hc_wd_p'),
+        columnChart({
+          items: r.weekdays.map((x, i) => ({
+            avg: x.avg,
+            tip: x.avg == null ? `${names[i]}: ${tr('hc_no_checkin')}` : tip3({ label: names[i], avg: fmt1(x.avg), n: x.n }),
+          })),
+          labels: Object.fromEntries(names.map((nm, i) => [i, nm])),
+          centerAll: true,
+          valueLabels: true,
+          ariaLabel: tr('hc_wd_h'),
+        }),
+        tableOf([tr('hc_col_day'), tr('hc_col_avg'), tr('hc_col_n')],
+          r.weekdays.map((x, i) => (x.n ? [names[i], fmt1(x.avg), x.n] : null)).filter(Boolean))));
+    }
+
+    // --- feelings picked most
+    if (r.feelings.length) {
+      const max = r.feelings[0].count;
+      out.push(card(tr('hc_feel_h'), tr('hc_feel_p'),
+        h('div', { class: 'feel' }, r.feelings.map((f) => h('div', { class: 'feel-row' },
+          h('span', null, f.label),
+          h('div', { class: 'feel-track' }, h('div', { class: 'feel-bar', style: `width:${(f.count / max) * 100}%` })),
+          h('span', { class: 'feel-n' }, String(f.count))))),
+        tableOf([tr('hc_col_feeling'), tr('hc_col_n')], r.feelings.map((f) => [f.label, f.count]))));
+    }
+  }
+
+  // --- saved chats
+  const list = chats || [];
+  const chatTitle = (c) => c.title || tr('chat_fallback').replace('{date}', dateFmt(new Date(c.createdAt * 1000), { month: 'short', day: 'numeric' }));
+  out.push(card(tr('hist_chats_h'), list.length ? '' : tr('hist_chats_none'),
+    list.length ? h('ul', { class: 'chats' }, list.slice(0, 10).map((c) => h('li', null,
+      h('div', { style: 'min-width:0' }, h('div', { class: 't' }, chatTitle(c)),
+        h('div', { class: 'd' }, dateFmt(new Date(c.updatedAt * 1000), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))),
+      h('a', { class: 'open', href: `chat.html?chat=${encodeURIComponent(c.id)}&lang=${lang}` }, tr('hist_chats_open') + ' →')))) : null));
+
+  // --- delete the mood history
+  if (r.hasData) {
+    out.push(h('div', { class: 'foot-actions' },
+      h('button', { type: 'button', class: 'linkbtn', onclick: clearMoods }, tr('hist_clear'))));
+  }
+
+  dash.replaceChildren(...out);
+  dash.hidden = false;
+  stateEl.hidden = true;
+}
+
+async function clearMoods() {
+  if (!confirm(tr('hist_clear_confirm'))) return;
+  const res = await A.clearMoods();
+  if (!res.ok) { showError(); return; }
+  await load();
+}
+
+function showError() {
+  dash.hidden = true;
+  stateEl.hidden = false;
+  stateEl.removeAttribute('data-i18n');
+  stateEl.replaceChildren(h('p', null, tr('hist_error')), h('button', { type: 'button', class: 'btn', onclick: load }, tr('hist_retry')));
+}
+
+async function load() {
+  const [moods, chats] = await Promise.all([A.listMoods(365), A.listChats()]);
+  if (moods === null) { showError(); return; }
+  render(moods, chats);
+}
+
+/* ---------- history is for signed-in people only ---------- */
+(async function init() {
+  const user = await window.MindspaceNav.whoami();
+  if (!user) { location.replace(`account.html?mode=login&next=history.html&lang=${encodeURIComponent(lang)}`); return; }
+  load();
+})();
+document.addEventListener('ms:logout', () => { location.replace('index.html'); });
 </script>
 </body>
 </html>

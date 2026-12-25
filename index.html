@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/avatar.css">
+<link rel="stylesheet" href="assets/gate.css">
 <style>
   :root{
   --night:#EAF5F6;
@@ -147,30 +148,12 @@
   .hero-disclaimer strong{color:var(--sand);}
 
   .hero-note{font-size:13.5px; color:var(--sand-dim); margin:0 0 18px;}
-  .btn-sm{padding:8px 16px; font-size:13px; background:var(--grad); color:#fff !important; opacity:1 !important; border-radius:999px; font-weight:600;}
-  .nav-links button.linklike{font:inherit; font-size:14px; font-weight:500; background:none; border:0; color:inherit; cursor:pointer; opacity:.85; padding:0;}
-  .nav-links button.linklike:hover{opacity:1;}
-  body:not(.signed-in) [data-in], body.signed-in [data-out]{display:none !important;}
   .mission{padding:20px 0 28px;}
   .mission-p{font-family:var(--font-display); font-size:clamp(20px, 2.6vw, 27px); line-height:1.4; max-width:34em; margin:0 auto 30px; font-weight:400;}
   .principles{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; text-align:left;}
   .principle{background:var(--night-2); border:1px solid var(--line); border-radius:var(--radius); padding:20px;}
   .principle h3{font-family:var(--font-display); font-weight:500; font-size:18px; margin:0 0 6px;}
   .principle p{margin:0; color:var(--sand-dim); font-size:14.5px;}
-  .ways{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; text-align:left; max-width:820px; margin:0 auto;}
-  .way{background:var(--night-2); border:1px solid var(--line); border-radius:24px; padding:28px; display:flex; flex-direction:column; gap:14px; position:relative;}
-  .way.featured{border:2px solid var(--amber); box-shadow:0 24px 50px -30px rgba(46,148,141,.6);}
-  .way h3{font-family:var(--font-display); font-weight:500; font-size:22px; margin:0;}
-  .way p{margin:0; color:var(--sand-dim); font-size:15px;}
-  .badge{align-self:flex-start; font-size:12px; font-weight:700; letter-spacing:.03em; color:#fff; background:var(--grad); padding:5px 12px; border-radius:999px;}
-  .way ul{list-style:none; margin:0; padding:0; display:grid; gap:9px; font-size:15px;}
-  .way li{position:relative; padding-left:26px;}
-  .way li::before{content:"✓"; position:absolute; left:0; color:var(--amber-deep); font-weight:700;}
-  .way .btn{justify-content:center; margin-top:auto;}
-  .way .alt{text-align:center; font-size:14px; color:var(--sand-dim);}
-  .way .alt a{color:var(--amber-deep); font-weight:600;}
-  .signed-card{max-width:520px; margin:0 auto; text-align:center; background:var(--night-2); border:1px solid var(--line); border-radius:24px; padding:26px;}
-  .signed-card p{margin:0 0 16px; color:var(--sand-dim);}
   .fineprint{padding:0 0 48px;}
 
   /* ---------- section shell ---------- */
@@ -262,10 +245,8 @@
         </a>
         <div class="nav-links">
           <a href="resources.html" data-i18n="nav_resources">Resources</a>
-          <a href="history.html" data-i18n="nav_history">History</a>
-          <a href="account.html?mode=login" id="nav-login" data-out data-i18n="nav_login">Log in</a>
-          <a href="account.html?mode=signup" id="nav-signup" class="btn-sm" data-out data-i18n="nav_signup">Sign up</a>
-          <a href="chat.html" id="nav-chats" data-in data-i18n="nav_chats">My chats</a>
+          <a href="history.html" id="nav-history" data-in data-i18n="nav_history">History</a>
+          <span class="nav-user" data-in><span class="nav-dot" aria-hidden="true"></span><span data-username></span></span>
           <button type="button" id="nav-logout" class="linklike" data-in data-i18n="nav_logout">Log out</button>
           <select id="lang-select" aria-label="Language"></select>
         </div>
@@ -283,9 +264,8 @@
         <p class="lede" data-i18n="mission_p">No teenager should have to carry a hard day alone. MindSpace is a calm, private place to say what’s going on, at any hour, with a guide who listens, never judges, and is always honest that it’s an AI. And when it matters, a real person is one tap away.</p>
         <div class="hero-ctas">
           <a href="chat.html?guide=sol&lang=en" id="start-chat" class="btn btn-primary" data-i18n="cta_primary">Start talking →</a>
-          <a href="account.html?mode=signup" id="hero-signup" class="btn btn-ghost" data-out data-i18n="cta_account">Create a free account</a>
         </div>
-        <p class="hero-note" data-out data-i18n="hero_note">No account needed to talk. Accounts are only for saving your chats.</p>
+        <p class="hero-note" id="hero-note" data-i18n="hero_note">No account needed to talk. An account is only for saving your chats and seeing how you’re doing over time.</p>
         <div class="hero-tags">
           <span data-i18n="tag1">Anonymous</span><span data-i18n="tag2">Free</span><span data-i18n="tag3">No account needed</span><span data-i18n="tag4">988 always available</span>
         </div>
@@ -301,35 +281,6 @@
           <div class="principle"><h3 data-i18n="p1_h">Private by default</h3><p data-i18n="p1_p">Talk without an account. Nothing is saved unless you choose to.</p></div>
           <div class="principle"><h3 data-i18n="p2_h">Honest about what it is</h3><p data-i18n="p2_p">An AI guide, not a therapist or a doctor, and it always says so.</p></div>
           <div class="principle"><h3 data-i18n="p3_h">A real person, one tap away</h3><p data-i18n="p3_p">988 and the Crisis Text Line stay at the top of every page.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="ways">
-      <div class="wrap">
-        <div class="section-head"><h2 data-i18n="ways_h">Two ways to use MindSpace</h2></div>
-        <div class="ways" data-out>
-          <div class="way">
-            <h3 data-i18n="way1_h">Just talk</h3>
-            <p data-i18n="way1_p">No account, no sign-up. Nothing is saved: when you close the tab, the conversation is gone.</p>
-            <a href="chat.html?guide=sol&lang=en" id="way-start" class="btn btn-ghost" data-i18n="cta_primary">Start talking →</a>
-          </div>
-          <div class="way featured">
-            <span class="badge" data-i18n="way2_badge">Best for saving your chats</span>
-            <h3 data-i18n="way2_h">With a free account</h3>
-            <ul>
-              <li data-i18n="way2_li1">Every chat is saved and named for you automatically</li>
-              <li data-i18n="way2_li2">Pick up any conversation later from the sidebar</li>
-              <li data-i18n="way2_li3">Rename or delete a chat, or your whole account, any time</li>
-              <li data-i18n="way2_li4">No email needed: just a username and a password</li>
-            </ul>
-            <a href="account.html?mode=signup" id="way-signup" class="btn btn-primary" data-i18n="way2_cta">Create an account</a>
-            <span class="alt"><a href="account.html?mode=login" id="way-login" data-i18n="way2_login">Already have one? Log in</a></span>
-          </div>
-        </div>
-        <div class="signed-card" data-in>
-          <p id="signed-msg"></p>
-          <a href="chat.html" id="open-chats" class="btn btn-primary" data-i18n="cta_chats">Open my chats →</a>
         </div>
       </div>
     </section>
@@ -370,6 +321,8 @@
 <script src="assets/i18n-account.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/account.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/gate.js"></script>
 <script>
 const { GUIDES } = window.MindspaceGuides;
 const { LANGS, t, langMeta } = window.MindspaceI18n;
@@ -402,14 +355,27 @@ function applyLang(){
     note.textContent = t(currentLang, 'lang_beta_note');
   }
   langSelect.value = currentLang;
-  const chatHref = `chat.html?guide=${GUIDES[0].id}&lang=${currentLang}`;
-  ['start-chat', 'way-start', 'nav-chats', 'open-chats'].forEach(id => { document.getElementById(id).href = chatHref; });
-  [['hero-signup','signup'], ['nav-signup','signup'], ['way-signup','signup'], ['nav-login','login'], ['way-login','login']].forEach(([id, mode]) => {
-    document.getElementById(id).href = `account.html?mode=${mode}&lang=${currentLang}`;
-  });
-  if(currentUser) document.getElementById('signed-msg').textContent = t(currentLang, 'signedin_p', { name: currentUser.username });
+  document.getElementById('start-chat').href = chatUrl();
+  if(currentUser) document.getElementById('hero-note').textContent = t(currentLang, 'signedin_p', { name: currentUser.username });
   renderFloatingGuide();
 }
+
+/* ---------------- start talking ---------------- */
+function chatUrl(){ return `chat.html?guide=${GUIDES[0].id}&lang=${currentLang}`; }
+
+// Signed in: straight into a new chat. Signed out: ask how they'd like to start.
+// (The link itself still goes to the chat page, so it works even if scripts don't.)
+async function startTalking(e){
+  if(e) e.preventDefault();
+  const user = await window.MindspaceNav.whoami();
+  if(user){ location.href = chatUrl(); return; }
+  window.MindspaceGate.choose({
+    lang: currentLang,
+    next: chatUrl(),
+    onAnonymous: () => { location.href = chatUrl(); },
+  });
+}
+document.getElementById('start-chat').addEventListener('click', startTalking);
 
 /* ---------------- floating greeter ---------------- */
 const floatingWrap = document.getElementById('floating-guide');
@@ -422,9 +388,7 @@ function renderFloatingGuide(){
   floatingBubble.textContent = t(currentLang, 'voice_preview_greeting', { name: floatingGuideChoice.name[currentLang] });
 }
 
-floatingBtn.addEventListener('click', ()=>{
-  window.location.href = `chat.html?guide=${floatingGuideChoice.id}&lang=${currentLang}`;
-});
+floatingBtn.addEventListener('click', startTalking);
 
 renderFloatingGuide();
 setTimeout(()=>{
@@ -437,18 +401,9 @@ setTimeout(()=> floatingBubble.classList.remove('show'), 9000);
 
 applyLang();
 
-/* ---------------- signed-in state ---------------- */
-document.getElementById('nav-logout').addEventListener('click', async () => {
-  await window.MindspaceAccount.logout();
-  currentUser = null;
-  document.body.classList.remove('signed-in');
-});
-window.MindspaceAccount.me().then((user) => {
-  if(!user) return;
-  currentUser = user;
-  document.body.classList.add('signed-in');
-  applyLang();
-});
+/* ---------------- signed-in state (the shared nav.js shows History / name / Log out) ---------------- */
+window.MindspaceNav.whoami().then((user) => { currentUser = user; applyLang(); });
+document.addEventListener('ms:logout', () => { currentUser = null; applyLang(); });
 </script>
 </body>
 </html>

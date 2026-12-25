@@ -1,0 +1,44 @@
+/* The "log in / sign up / continue without an account" popup (assets/gate.js). */
+.gate-overlay{
+  position:fixed; left:0; right:0; bottom:0; z-index:90;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  background:rgba(31,59,62,.45); animation:gate-fade .2s ease both;
+}
+.gate-card{
+  position:relative; width:100%; max-width:420px; box-sizing:border-box;
+  background:var(--night-2, #fff); color:var(--sand, #1F3B3E);
+  border:1px solid var(--line, rgba(31,59,62,.14)); border-radius:24px; padding:30px 26px 24px;
+  box-shadow:0 30px 70px -30px rgba(31,59,62,.55); animation:gate-rise .25s ease both;
+}
+.gate-card h2{font-family:var(--font-display, Georgia, serif); font-weight:500; font-size:24px; margin:0 28px 8px 0; letter-spacing:-.01em;}
+.gate-p{margin:0 0 20px; color:var(--sand-dim, #5C7A7D); font-size:15px; line-height:1.5;}
+.gate-actions{display:grid; gap:10px;}
+.gate-btn{
+  display:block; box-sizing:border-box; width:100%; text-align:center; text-decoration:none; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:600; padding:13px 18px; border-radius:999px;
+  background:var(--night-2, #fff); color:var(--sand, #1F3B3E); border:1px solid var(--line, rgba(31,59,62,.14));
+  transition:border-color .15s, transform .15s, filter .15s;
+}
+.gate-btn:hover{border-color:var(--amber, #3FB6AE); transform:translateY(-1px);}
+.gate-btn.primary{background:var(--grad, linear-gradient(135deg,#3FB6AE,#6FBF8B)); color:#fff; border-color:transparent;}
+.gate-btn.primary:hover{filter:brightness(.97);}
+.gate-btn.ghost{background:transparent;}
+.gate-btn:focus-visible, .gate-x:focus-visible{outline:2px solid var(--amber, #3FB6AE); outline-offset:2px;}
+.gate-note{margin:14px 0 0; font-size:12.5px; color:var(--sand-dim, #5C7A7D); text-align:center;}
+.gate-x{
+  position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%;
+  border:0; background:transparent; color:var(--sand-dim, #5C7A7D); font-size:24px; line-height:1; cursor:pointer;
+}
+.gate-x:hover{background:var(--night, #EAF5F6); color:var(--sand, #1F3B3E);}
+@keyframes gate-fade{from{opacity:0;} to{opacity:1;}}
+@keyframes gate-rise{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion: reduce){ .gate-overlay, .gate-card{animation:none;} .gate-btn{transition:none;} }
+
+/* ---- shared by every page: account-only things (History, name, Log out) show only when signed in.
+   Until the server confirms who is signed in, the page behaves as signed out. */
+body:not(.signed-in) [data-in], body.signed-in [data-out]{display:none !important;}
+.nav-links{align-items:center;}
+.nav-links button.linklike{font:inherit; font-size:14px; font-weight:500; background:none; border:0; color:inherit; cursor:pointer; opacity:.85; padding:0;}
+.nav-links button.linklike:hover{opacity:1;}
+.nav-user{display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:600; color:var(--amber-deep, #2E948D);}
+.nav-dot{width:8px; height:8px; border-radius:50%; background:var(--sage, #6FBF8B);}

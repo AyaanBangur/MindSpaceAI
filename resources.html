@@ -94,6 +94,7 @@
 
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
 </style>
+<link rel="stylesheet" href="assets/gate.css">
 </head>
 <body>
 
@@ -119,7 +120,9 @@
       <div class="nav-links">
         <a href="index.html">Home</a>
         <a href="resources.html" aria-current="page">Resources</a>
-        <a href="history.html">History</a>
+        <a href="history.html" data-in>History</a>
+        <span class="nav-user" data-in><span class="nav-dot" aria-hidden="true"></span><span data-username></span></span>
+        <button type="button" id="nav-logout" class="linklike" data-in>Log out</button>
       </div>
     </div>
   </header>
@@ -247,5 +250,8 @@
     <p class="foot-legal">MindSpace is a student-built peer-support project. It is not a licensed medical or mental health service and does not replace professional care. If you or someone you know is in immediate danger, call or text 988, or call 911.</p>
   </footer>
 
+<script src="assets/config.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/nav.js"></script>
 </body>
 </html>

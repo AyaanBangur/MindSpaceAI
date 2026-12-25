@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/avatar.css">
 <link rel="stylesheet" href="assets/toolkit.css">
 <link rel="stylesheet" href="assets/chatlist.css">
+<link rel="stylesheet" href="assets/gate.css">
 <style>
   :root{
   --night:#EAF5F6;
@@ -214,7 +215,6 @@
         <select id="voice-select" class="select-sm" aria-label="Voice" title="Voice"></select>
         <button class="icon-btn" id="temp-btn" type="button" aria-pressed="false" title="Temporary chat: not saved" aria-label="Temporary chat: not saved" style="display:none">🕶️</button>
         <button class="icon-btn" id="export-btn" type="button" title="Download this chat" aria-label="Download this chat" style="display:none">⬇️</button>
-        <button class="icon-btn" id="save-btn" type="button" aria-pressed="false" title="Save this chat on this device">💾</button>
         <button class="icon-btn" id="mute-btn" type="button" aria-pressed="false" title="Mute voice">🔊</button>
         <a class="end-link" href="index.html">End chat</a>
       </div>
@@ -250,11 +250,11 @@
 <script src="assets/voices.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-account.js"></script>
-<script src="assets/history.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/backend.js"></script>
 <script src="assets/account.js"></script>
 <script src="assets/chatlist.js"></script>
+<script src="assets/gate.js"></script>
 <script>
 /*
   ================================================================
@@ -345,41 +345,6 @@ function whenVoicesReady(cb){
   window.speechSynthesis.addEventListener('voiceschanged', done, { once: true });
   setTimeout(done, 300);
 }
-
-/* ---------------- save chat (on-device only, opt-in) ---------------- */
-let saveEnabled = false;
-let historyMessages = [];
-let sessionId = null;
-let sessionStartedAt = null;
-const saveBtn = document.getElementById('save-btn');
-saveBtn.title = t(lang, 'save_chat_off_title');
-saveBtn.setAttribute('aria-label', saveBtn.title);
-
-function persistSession(){
-  if(!saveEnabled) return;
-  if(!sessionId){
-    sessionId = window.MindspaceHistory.newSessionId();
-    sessionStartedAt = Date.now();
-  }
-  window.MindspaceHistory.upsertSession({
-    id: sessionId,
-    guideId,
-    guideName: guide.name[lang],
-    lang,
-    startedAt: sessionStartedAt,
-    updatedAt: Date.now(),
-    messages: historyMessages,
-  });
-}
-
-saveBtn.addEventListener('click', ()=>{
-  saveEnabled = !saveEnabled;
-  saveBtn.setAttribute('aria-pressed', saveEnabled);
-  saveBtn.title = t(lang, saveEnabled ? 'save_chat_on_title' : 'save_chat_off_title');
-  saveBtn.setAttribute('aria-label', saveBtn.title);
-  document.getElementById('composer-note').textContent = t(lang, saveEnabled ? 'composer_note_saving' : 'composer_note');
-  if(saveEnabled) persistSession();
-});
 
 /* ---------------- mute ---------------- */
 let muted = false;
@@ -528,10 +493,6 @@ function addMessage(text, role, record = true){
   }
   thread.appendChild(row);
   scrollToEnd(row);
-  if(record && (role === 'user' || role === 'bot')){
-    historyMessages.push({ role, text: role === 'bot' ? Rich.stripRich(text) : text, ts: Date.now() });
-    persistSession();
-  }
   return row;
 }
 
@@ -835,8 +796,6 @@ function resetThread(){
   thread.replaceChildren();
   shownPanels.clear();
   conversationHistory = [];
-  historyMessages = [];
-  sessionId = null;
 }
 
 function systemNote(text){
@@ -953,6 +912,16 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeDrawer
     a.textContent = tt('acct_nudge');
     nudge.append(a);
     thread.append(nudge);
+    // Someone who typed the chat link straight in: ask how they'd like to start
+    // (once per tab). Closing the popup, like "Continue without an account", just talks.
+    if(!window.MindspaceGate.anonymousChosen()){
+      window.MindspaceGate.choose({
+        lang,
+        next: `chat.html?guide=${guideId}&lang=${lang}`,
+        onAnonymous: () => { input.focus(); },
+        onClose: () => { window.MindspaceGate.rememberAnonymous(); input.focus(); },
+      });
+    }
     return;
   }
   currentUser = user;
@@ -960,7 +929,6 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeDrawer
   tempBtn.style.display = '';
   tempBtn.title = tt('temp_btn');
   tempBtn.setAttribute('aria-label', tt('temp_btn'));
-  saveBtn.style.display = 'none'; // the on-device save toggle is not needed when chats are saved to the account
   input.placeholder = tt('composer_placeholder_acct');
   document.getElementById('composer-note').textContent = tt('composer_note_acct', { name: user.username });
   sidebarToggle.setAttribute('aria-label', tt('side_toggle'));

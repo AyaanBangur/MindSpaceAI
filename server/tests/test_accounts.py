@@ -79,6 +79,15 @@ class SignUpAndSignIn(AccountTestCase):
         self.assertNotIn("Secure", cookie)  # opt-in via COOKIE_SECURE, for https deployments
         self.assertEqual(self.client.get("/auth/me").json(), {"user": {"username": "maya_s"}})
 
+    def test_cookie_outlives_the_tab_so_a_returning_visitor_stays_signed_in(self):
+        # A session cookie (no Max-Age) would be dropped when the browser closes and
+        # everyone would have to log in again at every visit.
+        month = f"max-age={30 * 86400}"
+        self.assertIn(month, self.signup().headers["set-cookie"].lower())
+        self.client.post("/auth/logout")
+        r = self.client.post("/auth/login", json={"username": "maya_s", "password": PW})
+        self.assertIn(month, r.headers["set-cookie"].lower())
+
     def test_secure_cookie_when_configured(self):
         with mock.patch.object(accounts_api, "COOKIE_SECURE", True):
             self.assertIn("Secure", self.signup().headers["set-cookie"])

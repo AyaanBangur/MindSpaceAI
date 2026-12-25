@@ -28,25 +28,32 @@ line replacement; always points to 988/911 when it matters.
   this server running (see "Running locally" below).
 - **Signed out, conversations are not saved.** Nobody needs an account to
   talk: each chat exists only in that browser tab, and nothing is stored
-  on the server. (An explicit, opt-in "save this chat" toggle in
-  `chat.html` can keep a transcript in that browser's `localStorage` only —
-  see `assets/history.js` and `history.html`.)
+  on the server or in the browser. There is no history for signed-out visitors.
+- **How people enter.** The home page has one button, "Start talking". Signed out, it
+  opens a popup (log in, create an account, or continue without an account); signed in,
+  it goes straight to a new chat. Typing `chat.html` straight into the address bar pops
+  the same choice up once per tab. The top bar has no log-in or sign-up links; History,
+  the user name and Log out appear only when signed in. The sign-in cookie lasts 30 days,
+  so returning visitors are not asked to log in again.
 - **Optional accounts save chats.** A free account (username and password,
   no email; a one-time recovery code resets a forgotten password) saves each chat to the server, names it automatically, and
   lists it in a sidebar on `chat.html` so it can be reopened, renamed or
   deleted. Signed-in people can also search their chats, turn saving off for a
   "temporary" chat, keep a mood history (from the check-in) and a private safety plan.
+  `history.html` is signed-in only: it charts their own check-ins (day by day with a
+  7-day average, week by week, which weekdays feel better, feelings picked most) and
+  lists their saved chats. It redirects signed-out visitors to the log-in page.
   This stores people's conversations and mental-health notes, so it needs its own
   review before real users: see `docs/ACCOUNTS_SPEC.md`.
 
 ## Structure
 
 ```
-index.html      home page + guide picker (6 guides, language + voice UI)
+index.html      home page: mission statement, one "Start talking" button, the start popup
 about.html      mission, what this is/isn't
 resources.html  988, Crisis Text Line, how to help a friend
 
-history.html    locally-saved chat history (opt-in, browser-only)
+history.html    signed-in only: mood charts and saved chats (nothing for signed-out visitors)
 account.html    log in / create a free account
 chat.html       conversation UI (calls the Python backend; see server/);
                 signed in, it gets a sidebar of saved chats
@@ -56,7 +63,11 @@ assets/guides.js    shared guide roster (id/color/voice tuning/names/vibes)
 assets/avatar.js    animated SVG avatar renderer (blink/talk/idle-bob)
 assets/avatar.css   avatar animation styles
 assets/i18n.js      shared UI language dictionary (en/es/fr/hi/zh)
-assets/history.js   local-only (localStorage) opt-in chat history
+assets/nav.js       who is signed in, for every page (shows History / name / Log out only when signed in)
+assets/gate.js, assets/gate.css
+                    the "log in / create an account / continue without an account" popup
+assets/progress-calc.js
+                    the numbers behind the History charts (pure functions, tested under Node)
 assets/richtext.js  safe formatter for the guide's replies (paragraphs, bold, short lists; HTML-escaped first)
 assets/toolkit.js   in-chat tap-based tools: mood check-in and mood history, safety plan builder,
                     breathing, calm sounds (generated in the browser), 5-4-3-2-1 grounding, private

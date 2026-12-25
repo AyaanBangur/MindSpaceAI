@@ -46,6 +46,25 @@ There is no email, so a forgotten password can only be reset with a code shown
 - **Lost password and lost code means the account cannot be recovered.** The
   page says so plainly.
 
+## Entry flow
+
+- The home page has a single "Start talking" button. Signed in, it opens a new chat
+  directly. Signed out, it opens a popup: **Log in**, **Create an account**, or
+  **Continue without an account**. The first two return to the chat after signing in.
+- Typing the chat link straight in does the same once per browser tab (the choice is
+  remembered in `sessionStorage` for that tab only). Closing the popup, or pressing
+  Escape, is the same as continuing without an account: nobody is held up, and the
+  crisis bar stays visible and usable above the popup.
+- The sign-in cookie lasts 30 days (`SESSION_DAYS`), so a returning visitor is not asked
+  to log in again. The 30 days run from sign-in, not from the last visit (no sliding
+  renewal yet). `tests/test_accounts.py` checks the cookie carries that lifetime, because
+  a session cookie would sign everyone out each time the browser closed.
+- Signed-out visitors have no history of any kind. The earlier opt-in "save this chat on
+  this device" toggle (browser `localStorage`) was removed so history exists only for
+  accounts. A transcript someone saved with it under the old build stays in that browser's
+  `localStorage` under the key `mindspace_chat_history` until they clear site data; nothing in
+  the app can show or delete it any more.
+
 ## Things a signed-in person can keep
 
 Besides chats, an account can hold (all private to that account, all deleted with it):
@@ -54,6 +73,19 @@ Besides chats, an account can hold (all private to that account, all deleted wit
   feeling words picked, with a timestamp. The "My mood" tool shows the last two
   weeks as a bar chart plus a one-line summary. Up to 3,000 entries (oldest
   dropped), cleared on request. Nothing is saved for a signed-out person.
+- **The History page** (`history.html`) is signed-in only: a signed-out visitor is sent
+  to the log-in page, and the top bar shows no History link until the server confirms a
+  session. It draws four charts from the person's own check-ins: day by day (30 days,
+  with a 7-day average line), week by week (8 weeks), which weekdays feel better, and the
+  feelings picked most, plus a comparison of the last two weeks against the two before,
+  and their saved chats. The ratings are the person's own 1-5 self-reports, not a
+  clinical measure, and the page says so. A change of less than 0.3 on the 1-5 scale
+  reads as "about the same", and a period with fewer than two check-ins is not
+  compared, so one rough day is never called a trend. If the last two weeks are
+  heavier than the two before (or the 30-day average is low), a short kind note appears
+  with 988 and the Resources page. The arithmetic is in `assets/progress-calc.js` and is
+  tested in `server/tests/test_progress.py`.
+- **How someone enters**: see "Entry flow" below.
 - **Safety plan** (`safety_plans`): six short lists (warning signs, things I can
   do, people and places, people I can ask for help, making my space safer, what
   matters to me), at most 8 items of 200 characters each. One plan per account,
