@@ -13,6 +13,7 @@ from pathlib import Path
 DESKTOP = Path(__file__).resolve().parents[2] / "desktop"
 MAIN = (DESKTOP / "main.js").read_text(encoding="utf-8")
 PRELOAD = (DESKTOP / "preload.js").read_text(encoding="utf-8")
+BUDDY_PAGE = (DESKTOP.parent / "buddy.html").read_text(encoding="utf-8")
 
 
 class DesktopShell(unittest.TestCase):
@@ -56,6 +57,31 @@ class DesktopShell(unittest.TestCase):
         # it is only set through the page's Save button or the tray checkbox
         self.assertEqual(MAIN.count("setLoginItemSettings"), 1)
         self.assertNotIn("openAtLogin: true", MAIN)
+
+
+class BuddyStartsAsAFace(unittest.TestCase):
+    """The buddy is a small face that expands only when clicked. It must never open
+    its panel on its own (not at launch, not for the daily check-in, not for a nudge)."""
+
+    def test_the_daily_check_in_asks_but_does_not_open(self):
+        line = next(l for l in BUDDY_PAGE.splitlines() if "r.action === 'daily'" in l)
+        self.assertNotIn("openPanel(", line)
+        self.assertIn("notify(", line)
+
+    def test_a_nudge_does_not_open_the_panel(self):
+        line = next(l for l in BUDDY_PAGE.splitlines() if "r.action === 'nudge'" in l)
+        self.assertNotIn("openPanel(", line)
+
+    def test_launch_opens_only_after_coming_back_from_signing_in(self):
+        start = BUDDY_PAGE.split("(async function start()", 1)[1].split("})();", 1)[0]
+        self.assertEqual(start.count("openPanel("), 1, "start() may open the panel in one place only")
+        self.assertIn("cameBack", start.split("openPanel(", 1)[0].splitlines()[-1])
+        self.assertIn("host.setState('bubble')", start)
+
+    def test_closing_never_hides_the_face(self):
+        close = BUDDY_PAGE.split("function closePanel()", 1)[1].split("function markActive", 1)[0]
+        self.assertIn("host.setState('bubble')", close)
+        self.assertNotIn("'hidden'", close)
 
 
 if __name__ == "__main__":

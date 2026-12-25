@@ -1,7 +1,10 @@
 # MindSpace desktop buddy
 
-A small always-on-top helper for people who are signed in. Sol's face sits in the
-bottom-right corner of the screen even when the website isn't open. Click it for:
+A small always-on-top helper. It is **just Sol's face** in the bottom-right corner of the
+screen, even when the website isn't open, and it **never expands by itself**: not at
+start, not for the daily check-in, not for a nudge. When something is waiting the
+face wiggles and shows a dot (and a quiet notification appears); the panel opens
+only when you click. Click it for:
 
 - **Talk now**: a mini chat right there (the same chat, the same safety panels as the website)
 - **New conversation**: start fresh with Sol
@@ -12,10 +15,10 @@ It also **asks how you're doing** the first time it starts each day, and sends
 
 | | |
 |---|---|
-| Daily check-in | First start each day, unless you already checked in today (on the website, say). Opens Sol's opening question. |
+| Daily check-in | First start each day, unless you already checked in today (on the website, say). The face asks (dot, wiggle, quiet notification); clicking it opens Sol's opening question. If you close the app before answering, it asks again at the next start. |
 | Nudges | Every 4 hours (or 3, your choice) after you last talked to the buddy, were nudged or checked in. |
 | Rough start | If your first check-in today was 1 or 2 (and the latest isn't better than 3): the first nudge comes 2 hours later, then every 3 hours, with a higher daily limit (6 instead of 4). |
-| Never | During quiet hours (default 22:00 to 08:00), while paused, while the buddy is open, or past the daily limit. |
+| Never | During quiet hours (default 22:00 to 08:00), while paused, while the buddy is open, or past the daily limit. The panel is never opened for you. |
 
 These rules live in [assets/buddy-schedule.js](../assets/buddy-schedule.js) and are tested in
 `server/tests/buddy_schedule_check.js`.

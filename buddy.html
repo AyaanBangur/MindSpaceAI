@@ -162,6 +162,7 @@
 
   const VIEWS = ['v-signin', 'v-offline', 'v-menu', 'v-chat', 'v-settings'];
   let view = null, panelOpen = false, signedIn = false, offline = false, setupMode = false, busy = false;
+  let pendingCheckin = false;   // today's check-in is waiting; the face shows a dot until it is clicked
 
   function setView(id) {
     view = id;
@@ -187,7 +188,10 @@
   }
 
   // Open the panel on a given view. 'chat-fresh' starts a new conversation (Sol's opening question).
+  // 'auto' is what a click on the face means: sign in, finish setup, answer a waiting check-in, or the menu.
   function openPanel(which) {
+    if (which === 'auto') which = !signedIn || offline ? null : !settings.setup ? 'setup' : pendingCheckin ? 'chat-fresh' : 'menu';
+    if (pendingCheckin && signedIn && !offline) { pendingCheckin = false; state = S.afterDaily(state, Date.now()); saveState(); }
     panelOpen = true;
     document.body.classList.replace('collapsed', 'expanded');
     $('panel').hidden = false;
@@ -206,7 +210,7 @@
     panelOpen = false;
     document.body.classList.replace('expanded', 'collapsed');
     $('panel').hidden = true;
-    if (host) host.setState(signedIn ? 'bubble' : 'hidden');
+    if (host) host.setState('bubble');
   }
   function markActive() { state = S.afterActive(state, Date.now()); saveState(); }
 
@@ -215,7 +219,7 @@
     $('si-login').textContent = tr('b_login'); $('si-signup').textContent = tr('b_signup');
     setView('v-signin');
   }
-  const go = (mode) => { location.href = `account.html?mode=${mode}&lang=${encodeURIComponent(lang)}&next=buddy.html`; };
+  const go = (mode) => { location.href = `account.html?mode=${mode}&lang=${encodeURIComponent(lang)}&next=${encodeURIComponent('buddy.html?open=1')}`; };
   $('si-login').addEventListener('click', () => go('login'));
   $('si-signup').addEventListener('click', () => go('signup'));
 
@@ -290,7 +294,7 @@
   });
 
   // ---------------------------------------------------------------- menu and header buttons
-  $('orb').addEventListener('click', () => { if (panelOpen) closePanel(); else openPanel('menu'); });
+  $('orb').addEventListener('click', () => { if (panelOpen) closePanel(); else openPanel('auto'); });
   $('b-min').addEventListener('click', closePanel);
   $('b-back').addEventListener('click', () => { setupMode = false; renderMenu(); setView('v-menu'); });
   $('b-set').addEventListener('click', () => showSettings(false));
@@ -305,12 +309,15 @@
 
   // ---------------------------------------------------------------- check-ins
   // A quiet system notification: just hello, never anything about what was talked about.
-  function notify(rough) {
+  function attention() {
     $('orb-dot').hidden = false;
     $('orb').classList.remove('nudge'); void $('orb').offsetWidth; $('orb').classList.add('nudge');
+  }
+  function notify(rough) {
+    attention();
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
     const n = new Notification(tr('b_n_title'), { body: tr(rough ? 'b_n_rough' : 'b_n_normal'), silent: true, tag: 'mindspace-buddy' });
-    n.onclick = () => { n.close(); openPanel('chat-fresh'); };
+    n.onclick = () => { n.close(); openPanel('auto'); };
     return true;
   }
 
@@ -336,7 +343,7 @@
       const moods = await A.listMoods(2);
       if (moods === null) { await refreshUser(); return; }
       const r = S.decide({ now, settings, state, moods, trigger, panelOpen });
-      if (r.action === 'daily') { state = S.afterDaily(state, now); saveState(); openPanel('chat-fresh'); }
+      if (r.action === 'daily') { if (!pendingCheckin) { pendingCheckin = true; notify(false); } }
       else if (r.action === 'nudge') { notify(r.rough); state = S.afterNudge(state, now); saveState(); }
       else if (trigger === 'launch' && r.reason === 'already-checked-in') { state = S.afterDaily(state, now); saveState(); }
     } finally { busy = false; }
@@ -351,14 +358,13 @@
 
   // ---------------------------------------------------------------- start
   (async function start() {
+    const cameBack = new URLSearchParams(location.search).get('open') === '1';   // returned from signing in
+    if (cameBack) history.replaceState(null, '', 'buddy.html');
+    if (host) host.setState('bubble');                // always starts as the small face
     await refreshUser();
-    if (offline) { openPanel(null); }
-    else if (!signedIn) { openPanel(null); }
-    else if (!settings.setup) { openPanel('setup'); }
-    else {
-      if (host) host.setState('bubble');
-      await tick('launch');
-    }
+    if (cameBack) openPanel('auto');
+    else if (signedIn && !offline && !settings.setup) attention();   // setup is waiting; one click opens it
+    else await tick('launch');
     setInterval(() => tick('tick'), 30000);
   })();
 })();
