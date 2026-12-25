@@ -1,0 +1,62 @@
+"""Source-level guards for the desktop buddy shell (desktop/main.js, preload.js).
+
+Electron is not run in the test suite (it needs the Electron binary and a
+screen), so these only check what can be checked from the files: that they
+parse, and that the locks that keep the window a plain viewer of the MindSpace
+site have not been quietly removed. They are not a substitute for launching it.
+"""
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+DESKTOP = Path(__file__).resolve().parents[2] / "desktop"
+MAIN = (DESKTOP / "main.js").read_text(encoding="utf-8")
+PRELOAD = (DESKTOP / "preload.js").read_text(encoding="utf-8")
+
+
+class DesktopShell(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_files_parse(self):
+        for name in ("main.js", "preload.js"):
+            proc = subprocess.run(["node", "--check", str(DESKTOP / name)], capture_output=True, text=True, timeout=30)
+            self.assertEqual(proc.returncode, 0, f"{name}: {proc.stderr}")
+
+    def test_window_is_locked_down(self):
+        for needle in ("contextIsolation: true", "nodeIntegration: false", "sandbox: true", "webSecurity: true"):
+            self.assertIn(needle, MAIN, f"main.js lost {needle!r}")
+
+    def test_it_only_loads_the_site(self):
+        for needle in ("will-navigate", "will-frame-navigate", "setWindowOpenHandler", "u.origin !== SITE"):
+            self.assertIn(needle, MAIN)
+        # plain http is only for this computer
+        self.assertIn("(u.protocol === 'http:' && local)", MAIN)
+
+    def test_only_notifications_are_allowed(self):
+        self.assertIn("setPermissionRequestHandler", MAIN)
+        self.assertIn("permission === 'notifications'", MAIN)
+
+    def test_messages_only_from_the_buddy_page(self):
+        self.assertIn("fromBuddyPage(event)", MAIN)
+        self.assertIn("frame === win.webContents.mainFrame", MAIN)
+        self.assertIn("frame.url.startsWith(SITE + '/')", MAIN)
+
+    def test_only_safe_links_leave_the_app(self):
+        self.assertIn("['https:', 'tel:', 'sms:']", MAIN)
+        self.assertNotIn("shell.openExternal(url)", MAIN)  # always through the checked helper or a validated path
+
+    def test_preload_exposes_functions_not_electron(self):
+        self.assertIn("exposeInMainWorld('buddyHost'", PRELOAD)
+        # ipcRenderer is used inside the functions; it must never be handed to the page itself
+        exposed = PRELOAD.split("exposeInMainWorld('buddyHost',", 1)[1]
+        self.assertNotRegex(exposed, r"^\s*ipcRenderer\s*[,:]", "ipcRenderer must not be exposed directly")
+        self.assertNotIn("require:", exposed)
+
+    def test_autostart_is_never_switched_on_by_itself(self):
+        # it is only set through the page's Save button or the tray checkbox
+        self.assertEqual(MAIN.count("setLoginItemSettings"), 1)
+        self.assertNotIn("openAtLogin: true", MAIN)
+
+
+if __name__ == "__main__":
+    unittest.main()

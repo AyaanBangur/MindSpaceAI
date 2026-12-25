@@ -68,6 +68,11 @@ assets/gate.js, assets/gate.css
                     the "log in / create an account / continue without an account" popup
 assets/progress-calc.js
                     the numbers behind the History charts (pure functions, tested under Node)
+buddy.html          the desktop buddy's page: floating face, quick chat, settings, check-in timer
+assets/buddy-schedule.js, assets/i18n-buddy.js
+                    when the buddy asks "how are you?" (pure functions, tested under Node) and its strings
+desktop/            Electron shell that shows buddy.html in the bottom-right corner, with a tray icon and
+                    start-with-computer; signed-in people only. See desktop/README.md (not packaged yet)
 assets/richtext.js  safe formatter for the guide's replies (paragraphs, bold, short lists; HTML-escaped first)
 assets/toolkit.js   in-chat tap-based tools: mood check-in and mood history, safety plan builder,
                     breathing, calm sounds (generated in the browser), 5-4-3-2-1 grounding, private

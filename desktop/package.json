@@ -1,0 +1,14 @@
+{
+  "name": "mindspace-buddy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MindSpace desktop buddy: a small always-on-top helper with quick chat and gentle check-ins.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^37.0.0"
+  },
+  "license": "UNLICENSED"
+}

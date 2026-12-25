@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sol · MindSpace buddy</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/avatar.css">
+<style>
+  :root{
+    --night:#EAF5F6; --night-2:#FFFFFF; --night-3:#D2ECEA; --sand:#1F3B3E; --sand-dim:#5C7A7D;
+    --amber:#3FB6AE; --amber-deep:#2E948D; --sage:#6FBF8B; --lavender:#8FA8D9; --line:rgba(31,59,62,0.14);
+    --grad:linear-gradient(135deg, var(--amber) 0%, var(--sage) 55%, var(--lavender) 100%);
+    --font:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%; margin:0;}
+  body{font-family:var(--font); color:var(--sand); line-height:1.45; background:transparent; -webkit-font-smoothing:antialiased; overflow:hidden;}
+  [hidden]{display:none !important;}
+  button{font:inherit; color:inherit;}
+
+  /* ---- the floating buddy */
+  .orb{
+    position:fixed; right:12px; bottom:12px; width:64px; height:64px; border-radius:50%; padding:0; cursor:pointer;
+    background:#fff; border:3px solid #fff; box-shadow:0 8px 24px -6px rgba(31,59,62,.45); display:flex; align-items:center; justify-content:center;
+  }
+  .orb:hover{transform:scale(1.05);} .orb:focus-visible{outline:3px solid var(--amber); outline-offset:3px;}
+  .orb svg{width:54px; height:54px;}
+  .orb .dot{position:absolute; top:2px; right:2px; width:14px; height:14px; border-radius:50%; background:#F2994A; border:2px solid #fff;}
+  .orb.nudge{animation:wiggle 1.2s ease-in-out 3;}
+  @keyframes wiggle{0%,100%{transform:rotate(0);} 25%{transform:rotate(-8deg);} 75%{transform:rotate(8deg);}}
+
+  /* ---- the panel */
+  .panel{
+    position:fixed; right:12px; bottom:88px; width:380px; max-width:calc(100vw - 24px); height:min(600px, calc(100vh - 104px));
+    background:var(--night-2); border:1px solid var(--line); border-radius:20px; overflow:hidden;
+    box-shadow:0 18px 50px -12px rgba(31,59,62,.45); display:flex; flex-direction:column;
+  }
+  body.desktop .panel{inset:0; right:0; bottom:0; width:auto; height:auto; max-width:none; border-radius:18px;}
+  body.desktop .orb{inset:auto; right:auto; bottom:auto; left:4px; top:4px;}
+  body.desktop.expanded .orb{display:none;}
+  .ph{display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--grad); color:#fff; flex:none;}
+  .ph svg{width:34px; height:34px; background:#fff; border-radius:50%; padding:2px;}
+  .ph-t{flex:1; min-width:0;} .ph-t strong{display:block; font-size:15px;} .ph-t small{opacity:.9; font-size:12px;}
+  .ph button{background:rgba(255,255,255,.2); border:0; border-radius:50%; width:30px; height:30px; cursor:pointer; color:#fff; font-size:15px;}
+  .ph button:hover{background:rgba(255,255,255,.35);} .ph button:focus-visible{outline:2px solid #fff; outline-offset:2px;}
+  .pb{flex:1; min-height:0; position:relative; background:var(--night);}
+  .view{position:absolute; inset:0; overflow-y:auto; padding:16px;}
+  .view.chat{padding:0; overflow:hidden;}
+  iframe{width:100%; height:100%; border:0; display:block; background:var(--night);}
+  h2{font-size:18px; margin:0 0 6px;} p{margin:0 0 12px;} .muted{color:var(--sand-dim); font-size:13.5px;}
+  .big{display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin:0 0 10px; cursor:pointer;}
+  .big strong{font-size:15px;} .big span{font-size:12.5px; color:var(--sand-dim);}
+  .big:hover{border-color:var(--amber);} .big:focus-visible, .btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .btn{background:#fff; border:1px solid var(--line); border-radius:999px; padding:9px 16px; font-weight:600; font-size:13.5px; cursor:pointer;}
+  .btn.primary{background:var(--grad); color:#fff; border:0;} .btn:hover{border-color:var(--amber);}
+  .btns{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;}
+  .row{display:flex; align-items:center; gap:8px; margin:10px 0; font-size:14px;} .row.sub{margin-left:26px; color:var(--sand-dim);}
+  .row input[type=checkbox]{width:18px; height:18px; accent-color:var(--amber-deep); flex:none;}
+  select, input[type=time]{font:inherit; border:1px solid var(--line); border-radius:10px; padding:5px 8px; background:#fff; color:var(--sand);}
+  hr{border:0; border-top:1px solid var(--line); margin:16px 0;}
+  .note{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12.5px; color:var(--sand-dim); margin:12px 0;}
+  .ok{color:var(--amber-deep); font-weight:600; font-size:13px; min-height:18px;}
+</style>
+</head>
+<body class="collapsed">
+
+<section class="panel" id="panel" aria-label="Sol, your buddy" hidden>
+  <header class="ph">
+    <span id="ph-av"></span>
+    <div class="ph-t"><strong>Sol</strong><small id="ph-sub"></small></div>
+    <button type="button" id="b-new" hidden>✎</button>
+    <button type="button" id="b-set" hidden>⚙</button>
+    <button type="button" id="b-back" hidden>←</button>
+    <button type="button" id="b-min">–</button>
+  </header>
+  <div class="pb">
+    <div class="view" id="v-signin" hidden>
+      <h2 id="si-h"></h2><p class="muted" id="si-p"></p>
+      <div class="btns"><button class="btn primary" id="si-login" type="button"></button><button class="btn" id="si-signup" type="button"></button></div>
+    </div>
+    <div class="view" id="v-offline" hidden><p class="muted" id="off-p"></p></div>
+    <div class="view" id="v-menu" hidden>
+      <h2 id="m-h"></h2><p class="muted" id="m-p"></p>
+      <button class="big" id="m-talk" type="button"><strong id="m-talk-t"></strong><span id="m-talk-s"></span></button>
+      <button class="big" id="m-new" type="button"><strong id="m-new-t"></strong><span id="m-new-s"></span></button>
+      <button class="big" id="m-web" type="button"><strong id="m-web-t"></strong><span id="m-web-s"></span></button>
+      <p class="note" id="m-webnote" hidden></p>
+    </div>
+    <div class="view chat" id="v-chat" hidden><iframe id="chat" title="Chat with Sol"></iframe></div>
+    <div class="view" id="v-settings" hidden>
+      <h2 id="s-h"></h2><p class="muted" id="s-p"></p>
+      <form id="s-form" autocomplete="off">
+        <label class="row"><input type="checkbox" id="s-startup"><span id="l-startup"></span></label>
+        <label class="row"><input type="checkbox" id="s-nudges"><span id="l-nudges"></span></label>
+        <div class="row sub" id="s-int-row"><span id="l-every"></span><select id="s-int"><option value="3"></option><option value="4"></option></select></div>
+        <div class="row sub"><span id="l-rough"></span></div>
+        <div class="row sub"><span id="l-quiet"></span><input type="time" id="s-qs"><span id="l-to"></span><input type="time" id="s-qe"></div>
+        <label class="row" id="r-auto"><input type="checkbox" id="s-auto"><span id="l-auto"></span></label>
+        <div class="btns"><button class="btn primary" id="s-save" type="submit"></button><button class="btn" id="s-skip" type="button"></button></div>
+        <div class="ok" id="s-ok" role="status"></div>
+      </form>
+      <div id="s-extra">
+        <hr>
+        <p class="muted" id="s-paused" hidden></p>
+        <div class="btns">
+          <button class="btn" id="p-1h" type="button"></button><button class="btn" id="p-today" type="button"></button>
+          <button class="btn" id="p-resume" type="button" hidden></button><button class="btn" id="p-test" type="button"></button>
+        </div>
+        <p class="muted" id="s-testmsg" hidden></p>
+        <p class="note" id="s-privacy"></p>
+        <div class="btns"><button class="btn" id="x-hide" type="button" hidden></button><button class="btn" id="x-out" type="button"></button></div>
+        <p class="muted" id="x-hide-note" hidden></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<button class="orb" id="orb" type="button"><span id="orb-av"></span><i class="dot" id="orb-dot" hidden></i></button>
+
+<script src="assets/guides.js"></script>
+<script src="assets/avatar.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-buddy.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/backend.js"></script>
+<script src="assets/account.js"></script>
+<script src="assets/buddy-schedule.js"></script>
+<script>
+(function () {
+  'use strict';
+  const host = window.buddyHost || null;            // set by the Electron shell (desktop/preload.js)
+  const S = window.MindspaceBuddySchedule;
+  const A = window.MindspaceAccount;
+  const params = new URLSearchParams(location.search);
+  const lang = params.get('lang') || localStorage.getItem('mindspace_lang') || 'en';
+  const tr = (k, v) => window.MindspaceI18n.t(lang, k, v);
+  const $ = (id) => document.getElementById(id);
+  document.documentElement.lang = lang;
+  if (host) document.body.classList.add('desktop');
+
+  // ---------------------------------------------------------------- saved settings and state (this device only)
+  const KEY_SET = 'ms_buddy_settings_v1';
+  const KEY_STATE = 'ms_buddy_state_v1';
+  const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: keep going in memory */ } };
+  let settings = S.normalizeSettings(read(KEY_SET));
+  let state = S.normalizeState(read(KEY_STATE), Date.now());
+  const saveState = () => write(KEY_STATE, state);
+  const saveSettings = () => write(KEY_SET, settings);
+
+  // ---------------------------------------------------------------- what is on screen
+  const sol = window.MindspaceGuides.getGuide('sol');
+  $('orb-av').innerHTML = window.MindspaceAvatar.render(sol, 54, { bob: true });
+  $('ph-av').innerHTML = window.MindspaceAvatar.render(sol, 34, { bob: false });
+  $('ph-sub').textContent = tr('b_sub');
+  $('orb').setAttribute('aria-label', tr('b_orb'));
+  $('b-min').textContent = '–'; $('b-min').title = $('b-min').ariaLabel = tr('b_min'); $('b-min').setAttribute('aria-label', tr('b_min'));
+  $('b-set').title = tr('b_settings'); $('b-set').setAttribute('aria-label', tr('b_settings'));
+  $('b-new').title = tr('b_new'); $('b-new').setAttribute('aria-label', tr('b_new'));
+  $('b-back').title = tr('b_back'); $('b-back').setAttribute('aria-label', tr('b_back'));
+
+  const VIEWS = ['v-signin', 'v-offline', 'v-menu', 'v-chat', 'v-settings'];
+  let view = null, panelOpen = false, signedIn = false, offline = false, setupMode = false, busy = false;
+
+  function setView(id) {
+    view = id;
+    VIEWS.forEach((v) => { $(v).hidden = v !== id; });
+    $('b-new').hidden = id !== 'v-chat' && id !== 'v-menu' ? true : !signedIn;
+    $('b-set').hidden = !signedIn || id === 'v-settings';
+    $('b-back').hidden = !(signedIn && (id === 'v-chat' || id === 'v-settings') && !setupMode);
+  }
+  function chatUrl(fresh) {
+    return `chat.html?guide=sol&lang=${encodeURIComponent(lang)}&buddy=1&n=${fresh ? Date.now() : 0}`;
+  }
+  function openChat(fresh) {
+    const f = $('chat');
+    if (fresh || !f.getAttribute('src')) f.src = chatUrl(true);
+    setView('v-chat');
+  }
+  function renderMenu() {
+    $('m-h').textContent = tr('b_menu_h'); $('m-p').textContent = tr('b_menu_p');
+    $('m-talk-t').textContent = tr('b_talk'); $('m-talk-s').textContent = tr('b_talk_sub');
+    $('m-new-t').textContent = tr('b_new'); $('m-new-s').textContent = tr('b_new_sub');
+    $('m-web-t').textContent = tr('b_web'); $('m-web-s').textContent = tr('b_web_sub');
+    const wn = $('m-webnote'); wn.hidden = !!host; wn.textContent = tr('b_webnote');
+  }
+
+  // Open the panel on a given view. 'chat-fresh' starts a new conversation (Sol's opening question).
+  function openPanel(which) {
+    panelOpen = true;
+    document.body.classList.replace('collapsed', 'expanded');
+    $('panel').hidden = false;
+    $('orb-dot').hidden = true;
+    if (host) host.setState('panel');
+    if (!signedIn) showSignedOut();
+    else if (offline) { $('off-p').textContent = tr('b_offline'); setView('v-offline'); }
+    else if (which === 'chat-fresh') openChat(true);
+    else if (which === 'chat') openChat(false);
+    else if (which === 'settings') showSettings(false);
+    else if (which === 'setup') showSettings(true);
+    else { renderMenu(); setView('v-menu'); }
+    markActive();
+  }
+  function closePanel() {
+    panelOpen = false;
+    document.body.classList.replace('expanded', 'collapsed');
+    $('panel').hidden = true;
+    if (host) host.setState(signedIn ? 'bubble' : 'hidden');
+  }
+  function markActive() { state = S.afterActive(state, Date.now()); saveState(); }
+
+  function showSignedOut() {
+    $('si-h').textContent = tr('b_signin_h'); $('si-p').textContent = tr('b_signin_p');
+    $('si-login').textContent = tr('b_login'); $('si-signup').textContent = tr('b_signup');
+    setView('v-signin');
+  }
+  const go = (mode) => { location.href = `account.html?mode=${mode}&lang=${encodeURIComponent(lang)}&next=buddy.html`; };
+  $('si-login').addEventListener('click', () => go('login'));
+  $('si-signup').addEventListener('click', () => go('signup'));
+
+  // ---------------------------------------------------------------- settings view (also the one-time setup)
+  async function showSettings(setup) {
+    setupMode = setup;
+    $('s-h').textContent = tr(setup ? 'b_setup_h' : 'b_set_h');
+    $('s-p').textContent = setup ? tr('b_setup_p') : '';
+    $('s-p').hidden = !setup;
+    $('l-startup').textContent = tr('b_set_startup'); $('l-nudges').textContent = tr('b_set_nudges');
+    $('l-every').textContent = tr('b_set_every'); $('l-rough').textContent = tr('b_set_rough');
+    $('l-quiet').textContent = tr('b_set_quiet'); $('l-to').textContent = tr('b_to'); $('l-auto').textContent = tr('b_set_auto');
+    const opts = $('s-int').options; opts[0].textContent = tr('b_hours', { n: 3 }); opts[1].textContent = tr('b_hours', { n: 4 });
+    $('s-startup').checked = settings.startupCheckin; $('s-nudges').checked = settings.nudges;
+    $('s-int').value = String(settings.intervalHours); $('s-qs').value = settings.quietStart; $('s-qe').value = settings.quietEnd;
+    $('r-auto').hidden = !host;
+    $('s-auto').checked = host ? await host.getAutoStart().catch(() => false) : false;
+    if (setup && host && !localStorage.getItem(KEY_SET)) $('s-auto').checked = true;   // suggested, but only applied on Save
+    $('s-save').textContent = tr('b_save'); $('s-skip').textContent = tr('b_notnow'); $('s-skip').hidden = !setup;
+    $('s-ok').textContent = '';
+    $('s-extra').hidden = setup;
+    $('p-1h').textContent = tr('b_pause_1h'); $('p-today').textContent = tr('b_pause_today'); $('p-resume').textContent = tr('b_resume');
+    $('p-test').textContent = tr('b_test'); $('s-privacy').textContent = tr('b_privacy');
+    $('x-out').textContent = tr('b_logout'); $('x-hide').textContent = tr('b_hide'); $('x-hide').hidden = !host;
+    $('x-hide-note').textContent = tr('b_hide_note'); $('x-hide-note').hidden = true; $('s-testmsg').hidden = true;
+    refreshPaused();
+    syncNudgeRows();
+    setView('v-settings');
+  }
+  function syncNudgeRows() { $('s-int').disabled = !$('s-nudges').checked; }
+  $('s-nudges').addEventListener('change', syncNudgeRows);
+  function refreshPaused() {
+    const paused = state.pausedUntil > Date.now();
+    $('s-paused').hidden = !paused; $('p-resume').hidden = !paused;
+    if (paused) $('s-paused').textContent = tr('b_paused_until', { time: new Date(state.pausedUntil).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }) });
+  }
+  async function askNotificationPermission() {
+    if (host || !('Notification' in window) || Notification.permission !== 'default') return;
+    try { await Notification.requestPermission(); } catch (e) { /* ignore */ }
+  }
+  $('s-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    settings = S.normalizeSettings({
+      setup: true, startupCheckin: $('s-startup').checked, nudges: $('s-nudges').checked,
+      intervalHours: Number($('s-int').value), quietStart: $('s-qs').value || settings.quietStart, quietEnd: $('s-qe').value || settings.quietEnd,
+    });
+    saveSettings();
+    if (host) await host.setAutoStart($('s-auto').checked).catch(() => {});
+    if (settings.nudges) await askNotificationPermission();
+    // The waiting clock starts now, so the first nudge is a full interval away.
+    state = S.afterActive(S.normalizeState(state, Date.now()), Date.now()); saveState();
+    $('s-ok').textContent = tr('b_saved');
+    if (setupMode) { setupMode = false; setTimeout(() => { renderMenu(); setView('v-menu'); }, 600); }
+  });
+  $('s-skip').addEventListener('click', async () => {
+    settings = S.normalizeSettings({ setup: true, nudges: false, startupCheckin: false }); saveSettings();
+    if (host) await host.setAutoStart(false).catch(() => {});
+    setupMode = false; renderMenu(); setView('v-menu');
+  });
+  $('p-1h').addEventListener('click', () => { state = S.pause(state, Date.now(), 60); saveState(); refreshPaused(); });
+  $('p-today').addEventListener('click', () => { state = S.pause(state, Date.now(), 'today'); saveState(); refreshPaused(); });
+  $('p-resume').addEventListener('click', () => { state = S.pause(state, Date.now(), 0); saveState(); refreshPaused(); });
+  $('p-test').addEventListener('click', async () => {
+    await askNotificationPermission();
+    const shown = notify(false);
+    $('s-testmsg').hidden = shown; $('s-testmsg').textContent = tr('b_test_blocked');
+  });
+  $('x-hide').addEventListener('click', () => { if (host) { panelOpen = false; document.body.classList.replace('expanded', 'collapsed'); host.setState('hidden'); } $('x-hide-note').hidden = false; });
+  $('x-out').addEventListener('click', async () => {
+    await A.logout(); signedIn = false; panelOpen = true; showSignedOut();
+    if (host) host.setState('panel');
+  });
+
+  // ---------------------------------------------------------------- menu and header buttons
+  $('orb').addEventListener('click', () => { if (panelOpen) closePanel(); else openPanel('menu'); });
+  $('b-min').addEventListener('click', closePanel);
+  $('b-back').addEventListener('click', () => { setupMode = false; renderMenu(); setView('v-menu'); });
+  $('b-set').addEventListener('click', () => showSettings(false));
+  $('b-new').addEventListener('click', () => openChat(true));
+  $('m-talk').addEventListener('click', () => openChat(false));
+  $('m-new').addEventListener('click', () => openChat(true));
+  $('m-web').addEventListener('click', () => {
+    const path = `/chat.html?guide=sol&lang=${encodeURIComponent(lang)}`;
+    if (host) host.openWebsite(path); else window.open(path.slice(1), '_blank', 'noopener');
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panelOpen && view !== 'v-chat') closePanel(); });
+
+  // ---------------------------------------------------------------- check-ins
+  // A quiet system notification: just hello, never anything about what was talked about.
+  function notify(rough) {
+    $('orb-dot').hidden = false;
+    $('orb').classList.remove('nudge'); void $('orb').offsetWidth; $('orb').classList.add('nudge');
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const n = new Notification(tr('b_n_title'), { body: tr(rough ? 'b_n_rough' : 'b_n_normal'), silent: true, tag: 'mindspace-buddy' });
+    n.onclick = () => { n.close(); openPanel('chat-fresh'); };
+    return true;
+  }
+
+  async function refreshUser() {
+    const health = await window.MindspaceBackend.checkHealth();
+    if (!health.reachable) { offline = true; return; }
+    offline = false;
+    signedIn = !!(await A.me());
+  }
+
+  async function tick(trigger) {
+    if (busy) return;
+    busy = true;
+    try {
+      const now = Date.now();
+      state = S.normalizeState(state, now);
+      if (panelOpen) state = S.afterActive(state, now);
+      saveState();
+      settings = S.normalizeSettings(read(KEY_SET) || settings);
+      if (offline || !signedIn) { await refreshUser(); if (!signedIn || offline) return; }
+      if (!settings.setup) return;
+      if (trigger !== 'launch' && !S.mightBeDue(now, settings, state)) return;
+      const moods = await A.listMoods(2);
+      if (moods === null) { await refreshUser(); return; }
+      const r = S.decide({ now, settings, state, moods, trigger, panelOpen });
+      if (r.action === 'daily') { state = S.afterDaily(state, now); saveState(); openPanel('chat-fresh'); }
+      else if (r.action === 'nudge') { notify(r.rough); state = S.afterNudge(state, now); saveState(); }
+      else if (trigger === 'launch' && r.reason === 'already-checked-in') { state = S.afterDaily(state, now); saveState(); }
+    } finally { busy = false; }
+  }
+
+  if (host) host.onCommand((cmd) => {
+    if (!cmd || !signedIn) { openPanel(null); return; }
+    if (cmd.type === 'open') openPanel('menu');
+    else if (cmd.type === 'checkin') openPanel('chat-fresh');
+    else if (cmd.type === 'pause') { state = S.pause(state, Date.now(), cmd.minutes === 'today' ? 'today' : Number(cmd.minutes) || 0); saveState(); }
+  });
+
+  // ---------------------------------------------------------------- start
+  (async function start() {
+    await refreshUser();
+    if (offline) { openPanel(null); }
+    else if (!signedIn) { openPanel(null); }
+    else if (!settings.setup) { openPanel('setup'); }
+    else {
+      if (host) host.setState('bubble');
+      await tick('launch');
+    }
+    setInterval(() => tick('tick'), 30000);
+  })();
+})();
+</script>
+</body>
+</html>

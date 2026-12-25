@@ -16,3 +16,7 @@ server/instance/
 *.db-wal
 *.db-shm
 *.sqlite3
+
+# Desktop buddy build output
+desktop/dist/
+desktop/out/

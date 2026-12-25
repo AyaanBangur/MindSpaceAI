@@ -176,6 +176,17 @@
   .composer-note{font-size:11.5px; color:var(--sand-dim); margin:8px 4px 0;}
   .demo-note{font-size:11px; color:var(--sand-dim); margin:2px 4px 0; opacity:.75;}
 
+  /* Desktop buddy: this page inside the small buddy panel (?buddy=1). Same chat, same
+     safety panels; just no sidebar or extras. The crisis bar stays. */
+  body.buddy .sidebar, body.buddy .sidebar-toggle, body.buddy .scrim, body.buddy .end-link,
+  body.buddy #voice-select, body.buddy #mute-btn, body.buddy #export-btn{display:none !important;}
+  body.buddy header.chat-head{padding:8px 0;}
+  body.buddy .guide-id{display:none;}                /* the buddy panel's own header already says "Sol" */
+  body.buddy header.chat-head .wrap{justify-content:flex-end;}
+  body.buddy header.chat-head:not(:has(.icon-btn:not([style*="display: none"]):not([style*="display:none"]))){display:none;}
+  body.buddy .wrap{padding:0 14px;}
+  body.buddy main{padding-top:14px;}
+
   @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
 </style>
 </head>
@@ -281,6 +292,7 @@ const params = new URLSearchParams(location.search);
 const guideId = params.get('guide') || 'sol';
 const lang = params.get('lang') || localStorage.getItem('mindspace_lang') || 'en';
 const guide = getGuide(guideId);
+if(params.get('buddy') === '1') document.body.classList.add('buddy');
 
 document.documentElement.lang = lang;
 document.getElementById('head-avatar').innerHTML = window.MindspaceAvatar.render(guide, 52, { bob:false });
