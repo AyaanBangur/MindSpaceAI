@@ -46,9 +46,32 @@ There is no email, so a forgotten password can only be reset with a code shown
 - **Lost password and lost code means the account cannot be recovered.** The
   page says so plainly.
 
+## Things a signed-in person can keep
+
+Besides chats, an account can hold (all private to that account, all deleted with it):
+
+- **Mood history** (`moods`): the check-in tool saves the 1-5 score and the
+  feeling words picked, with a timestamp. The "My mood" tool shows the last two
+  weeks as a bar chart plus a one-line summary. Up to 3,000 entries (oldest
+  dropped), cleared on request. Nothing is saved for a signed-out person.
+- **Safety plan** (`safety_plans`): six short lists (warning signs, things I can
+  do, people and places, people I can ask for help, making my space safer, what
+  matters to me), at most 8 items of 200 characters each. One plan per account,
+  replaced on save, deleted on request. The page also shows 988, the Crisis
+  Text Line and 911 under it. The plan is never sent to the model or into the
+  chat on its own.
+- **Search** across chat titles and message text (`GET /chats?q=`). The search
+  text is matched literally, never as a pattern.
+- **Temporary chat**: a signed-in person can switch saving off. The chat is
+  answered like any other and nothing is stored, but the safety panels still
+  appear. Leaving or opening another chat turns it off again.
+
+Without an account the same tools work but keep nothing: the safety plan can be
+downloaded or copied, the check-in is not recorded.
+
 ## What is stored
 
-`users` (username, password hash, recovery-code hash), `sessions` (token hash, expiry), `chats`
+`users` (username, password hash, recovery-code hash), `moods`, `safety_plans`, `sessions` (token hash, expiry), `chats`
 (title, language, timestamps), `messages` (the person's text, the guide's
 reply, and for a message that triggered a safety panel only a marker, so the
 panel is shown again instead of any text). A message that got no answer
@@ -93,7 +116,12 @@ Renaming is the fix for a wrong guess.
 3. **Recovery depends on the person keeping the code.** A teenager who skips
    saving it and forgets the password loses the chats. Consider an optional
    email or a trusted-adult recovery route, which has its own privacy cost.
-4. **No "this chat is not saved" mode** while signed in (like temporary chat).
+4. **Mood and safety-plan data are as sensitive as chats** and are equally unencrypted at rest. A
+   safety plan can name people and describe how someone would hurt themselves
+   ("making my space safer"). The wording of the six sections, the fixed help
+   lines, and whether a plan should be offered to people who haven't used the
+   app before all need a clinician's review. No retention limit exists for mood
+   entries beyond the 3,000 cap.
 5. **Titles are visible on screen.** A sidebar entry like "Feeling down" is
    visible to anyone looking. Consider an option to hide titles.
 6. **Safety panels in saved chats** show the current panel text (so copy
@@ -105,6 +133,11 @@ Renaming is the fix for a wrong guess.
 
 ## Questions for whoever reviews it
 
+- Is it right to let a person save a safety plan with no clinician or trusted adult
+  involved? Should the app prompt them to share it with someone?
+- Mood scores are a 1-5 self rating. Is a weekly summary ("a bit heavier than the
+  week before") appropriate, or could it feel like a verdict? Should a run of low
+  days trigger a gentle check-in message?
 - Should a signed-in person be able to browse their old crisis conversations
   at all, or should they be summarised/hidden by default?
 - Is storing the user's crisis message text acceptable, or should only the

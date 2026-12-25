@@ -89,3 +89,12 @@ body.has-sidebar .sidebar-toggle{display:flex;}
 @media (prefers-reduced-motion: reduce){ .sidebar{transition:none;} }
 .sb-code{display:block; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:clamp(15px,4vw,19px); letter-spacing:.05em; text-align:center; user-select:all; word-break:break-all; background:var(--night); border:1px dashed var(--amber); border-radius:12px; padding:14px 10px; margin:0 0 14px;}
 .sb-dialog .primary{background:var(--grad); color:#fff; border:0;}
+.sb-search{width:100%; margin-top:10px; font:inherit; font-size:13.5px; padding:9px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--sand);}
+.sb-search:focus-visible{outline:2px solid var(--amber); outline-offset:1px;}
+.sb-search[hidden]{display:none;}
+/* message copy button: shown on hover / keyboard focus, always faintly visible on touch screens */
+.row .copy-btn{align-self:flex-end; margin:0 0 6px 6px; font:inherit; font-size:12px; color:var(--sand-dim); background:none; border:0; border-radius:8px; padding:4px 8px; cursor:pointer; opacity:0; transition:opacity .15s;}
+.row:hover .copy-btn, .row:focus-within .copy-btn, .copy-btn:focus-visible{opacity:1;}
+@media (hover:none){ .row .copy-btn{opacity:.55;} }
+.copy-btn:hover{background:rgba(31,59,62,.07);}
+body.temporary .composer-row{outline:2px dashed var(--lavender); outline-offset:3px; border-radius:20px;}

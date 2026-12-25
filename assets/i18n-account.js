@@ -107,6 +107,19 @@
       es: 'Sesión iniciada como {name} · chats guardados en tu cuenta · no reemplaza al 988 ni a una persona real',
     },
 
+    // ---- chat upgrades
+    side_search: { en: 'Search chats', es: 'Buscar chats' },
+    side_nomatch: { en: 'No chats match that.', es: 'Ningún chat coincide.' },
+    temp_btn: { en: 'Temporary chat: not saved', es: 'Chat temporal: no se guarda' },
+    temp_on: { en: 'Temporary chat is on. New messages here are not saved to your account.', es: 'El chat temporal está activado. Los mensajes nuevos no se guardan en tu cuenta.' },
+    temp_off: { en: 'Temporary chat is off. Your next message starts a new saved chat.', es: 'El chat temporal está desactivado. Tu próximo mensaje empieza un chat guardado.' },
+    composer_placeholder_temp: { en: 'Temporary chat: this is not saved.', es: 'Chat temporal: esto no se guarda.' },
+    copy_msg: { en: 'Copy message', es: 'Copiar mensaje' },
+    copied_msg: { en: 'Copied', es: 'Copiado' },
+    export_btn: { en: 'Download this chat', es: 'Descargar este chat' },
+    export_you: { en: 'You', es: 'Tú' },
+    export_head: { en: 'MindSpace chat with {name}', es: 'Chat de MindSpace con {name}' },
+    export_foot: { en: 'MindSpace is an AI guide, not therapy or medical care. In crisis: call or text 988 (US).', es: 'MindSpace es una guía de IA, no terapia ni atención médica. En crisis: llama o escribe al 988 (EE. UU.).' },
     // ---- recovery code (shown once; the only way back in without email)
     rc_h: { en: 'Save your recovery code', es: 'Guarda tu código de recuperación' },
     rc_p: {

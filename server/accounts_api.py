@@ -18,7 +18,7 @@ import time
 from collections import defaultdict, deque
 from typing import Any, Optional
 
-from fastapi import APIRouter, Path, Request
+from fastapi import APIRouter, Path, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -277,11 +277,11 @@ class Rename(BaseModel):
 
 
 @router.get("/chats")
-def list_chats(request: Request):
+def list_chats(request: Request, q: Optional[str] = Query(default=None, max_length=60)):
     user, err = _signed_in(request)
     if err:
         return err
-    return _json({"chats": accounts.list_chats(user["id"])})
+    return _json({"chats": accounts.list_chats(user["id"], q)})
 
 
 @router.get("/chats/{chat_id}")
@@ -311,3 +311,78 @@ def delete_chat(request: Request, chat_id: str = _CHAT_ID):
     if err:
         return err
     return _json({"ok": True}) if accounts.delete_chat(user["id"], chat_id) else _error(404, "not_found")
+
+
+# ---------------------------------------------------------------- mood log
+
+class MoodEntry(BaseModel):
+    score: int = Field(ge=1, le=5)
+    feelings: list[str] = Field(default_factory=list, max_length=12)
+
+
+@router.post("/moods", status_code=201)
+def add_mood(body: MoodEntry, request: Request):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    try:
+        accounts.add_mood(user["id"], body.score, body.feelings)
+    except accounts.AccountError as e:
+        return _error(400, e.code)
+    return _json({"ok": True}, 201)
+
+
+@router.get("/moods")
+def list_moods(request: Request, days: int = Query(default=30, ge=1, le=365)):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    return _json({"moods": accounts.list_moods(user["id"], days)})
+
+
+@router.delete("/moods")
+def clear_moods(request: Request):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    accounts.clear_moods(user["id"])
+    return _json({"ok": True})
+
+
+# ---------------------------------------------------------------- safety plan
+# The plan's words are never logged, only that it was saved or removed.
+
+class SafetyPlan(BaseModel):
+    plan: dict[str, Any]
+
+
+@router.get("/safety-plan")
+def get_safety_plan(request: Request):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    return _json({"safetyPlan": accounts.get_safety_plan(user["id"])})
+
+
+@router.put("/safety-plan")
+def save_safety_plan(body: SafetyPlan, request: Request):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    try:
+        saved = accounts.save_safety_plan(user["id"], body.plan)
+    except accounts.AccountError as e:
+        return _error(400, e.code)
+    log.info("plan event=saved")
+    return _json({"safetyPlan": saved})
+
+
+@router.delete("/safety-plan")
+def delete_safety_plan(request: Request):
+    user, err = _signed_in(request)
+    if err:
+        return err
+    if not accounts.delete_safety_plan(user["id"]):
+        return _error(404, "not_found")
+    log.info("plan event=deleted")
+    return _json({"ok": True})

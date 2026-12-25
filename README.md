@@ -34,8 +34,10 @@ line replacement; always points to 988/911 when it matters.
 - **Optional accounts save chats.** A free account (username and password,
   no email; a one-time recovery code resets a forgotten password) saves each chat to the server, names it automatically, and
   lists it in a sidebar on `chat.html` so it can be reopened, renamed or
-  deleted. This stores people's conversations, so it needs its own review
-  before real users: see `docs/ACCOUNTS_SPEC.md`.
+  deleted. Signed-in people can also search their chats, turn saving off for a
+  "temporary" chat, keep a mood history (from the check-in) and a private safety plan.
+  This stores people's conversations and mental-health notes, so it needs its own
+  review before real users: see `docs/ACCOUNTS_SPEC.md`.
 
 ## Structure
 
@@ -56,9 +58,12 @@ assets/avatar.css   avatar animation styles
 assets/i18n.js      shared UI language dictionary (en/es/fr/hi/zh)
 assets/history.js   local-only (localStorage) opt-in chat history
 assets/richtext.js  safe formatter for the guide's replies (paragraphs, bold, short lists; HTML-escaped first)
-assets/toolkit.js   in-chat tap-based tools: mood check-in, breathing, 5-4-3-2-1 grounding, private
-                    writing prompts, thought untangler, little wins, this-or-that. All client-side, no
-                    AI call, nothing stored; en + es copy, other languages fall back to English
+assets/toolkit.js   in-chat tap-based tools: mood check-in and mood history, safety plan builder,
+                    breathing, calm sounds (generated in the browser), 5-4-3-2-1 grounding, private
+                    writing prompts, thought untangler, "tell someone" message helper, little wins,
+                    this-or-that. No AI call. Mood history and the safety plan are saved only for a
+                    signed-in account; everything else stores nothing. en + es copy, other languages
+                    fall back to English
 assets/toolkit.css  styles for the toolkit
 assets/backend.js   thin chat client — POSTs every message to server/
 assets/config.example.js   copy to assets/config.js (gitignored) to override the backend URL

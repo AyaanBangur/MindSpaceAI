@@ -21,10 +21,12 @@
   // message continues (omit it to start a new one). The cookie is sent so the
   // server can tell who is signed in; signed out, the server ignores it and
   // stores nothing. A signed-in response also carries { saved, chatId }.
-  async function sendToGuide(guideId, lang, history, message, chatId) {
+  // `extra.temporary` asks the server not to save this exchange even when signed in.
+  async function sendToGuide(guideId, lang, history, message, chatId, extra) {
     try {
       const payload = { guideId, lang, history, message };
       if (chatId) payload.chatId = chatId;
+      if (extra && extra.temporary) payload.temporary = true;
       const res = await fetch(`${BACKEND_URL}/chat`, {
         method: 'POST',
         credentials: 'include',

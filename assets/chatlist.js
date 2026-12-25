@@ -25,8 +25,14 @@
     let chats = [];
     let activeId = null;
     let failed = false;
+    let query = '';
+    let hasAny = false; // are there any chats at all (so the search box is worth showing)
 
     const list = h('div', { class: 'sb-list', role: 'navigation', 'aria-label': t('side_toggle') });
+    const search = h('input', { class: 'sb-search', type: 'search', maxlength: '60', placeholder: t('side_search'), 'aria-label': t('side_search'), hidden: true });
+    let timer = null;
+    search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { query = search.value.trim(); refresh(); }, 250); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Escape' && search.value) { e.stopPropagation(); search.value = ''; query = ''; refresh(); } });
     const newBtn = h('button', { class: 'sb-new', type: 'button', onclick: () => opts.onNew() }, '＋ ' + t('side_new'));
 
     const del = h('button', { class: 'sb-link', type: 'button', onclick: openDeleteDialog }, t('side_delete_acct'));
@@ -36,7 +42,7 @@
       h('div', { class: 'sb-user' }, h('span', { class: 'sb-avatar', 'aria-hidden': 'true' }, user.username.slice(0, 1)),
         h('span', { class: 'sb-name' }, user.username)),
       h('div', { class: 'sb-links' }, out, code, del));
-    root.replaceChildren(h('div', { class: 'sb-head' }, newBtn), list, foot);
+    root.replaceChildren(h('div', { class: 'sb-head' }, newBtn, search), list, foot);
 
     function groupOf(seconds) {
       const now = new Date();
@@ -100,7 +106,7 @@
 
     function render() {
       if (failed) { list.replaceChildren(h('p', { class: 'sb-error' }, t('side_loadfail'))); return; }
-      if (!chats.length) { list.replaceChildren(h('p', { class: 'sb-empty' }, t('side_empty'))); return; }
+      if (!chats.length) { list.replaceChildren(h('p', { class: 'sb-empty' }, query ? t('side_nomatch') : t('side_empty'))); return; }
       const nodes = [];
       let lastGroup = null;
       for (const chat of chats) {
@@ -112,9 +118,10 @@
     }
 
     async function refresh() {
-      const got = await account.listChats();
+      const got = await account.listChats(query);
       failed = got === null;
-      if (got) chats = got;
+      if (got) { chats = got; if (!query) hasAny = got.length > 0; }
+      search.hidden = !(hasAny || query);
       render();
     }
 

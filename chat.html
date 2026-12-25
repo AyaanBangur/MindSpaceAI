@@ -212,6 +212,8 @@
       </div>
       <div class="head-actions">
         <select id="voice-select" class="select-sm" aria-label="Voice" title="Voice"></select>
+        <button class="icon-btn" id="temp-btn" type="button" aria-pressed="false" title="Temporary chat: not saved" aria-label="Temporary chat: not saved" style="display:none">🕶️</button>
+        <button class="icon-btn" id="export-btn" type="button" title="Download this chat" aria-label="Download this chat" style="display:none">⬇️</button>
         <button class="icon-btn" id="save-btn" type="button" aria-pressed="false" title="Save this chat on this device">💾</button>
         <button class="icon-btn" id="mute-btn" type="button" aria-pressed="false" title="Mute voice">🔊</button>
         <a class="end-link" href="index.html">End chat</a>
@@ -510,6 +512,20 @@ function addMessage(text, role, record = true){
     bubble.textContent = text;
   }
   row.append(bubble);
+  if(role === 'bot'){
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy-btn';
+    copy.textContent = t(lang, 'copy_msg');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(bubble.innerText.trim());
+        copy.textContent = t(lang, 'copied_msg');
+        setTimeout(() => { copy.textContent = t(lang, 'copy_msg'); }, 1500);
+      } catch(e) { /* clipboard blocked: the text can still be selected by hand */ }
+    });
+    row.append(copy);
+  }
   thread.appendChild(row);
   scrollToEnd(row);
   if(record && (role === 'user' || role === 'bot')){
@@ -666,7 +682,8 @@ let conversationHistory = [];
 
 async function sendToGuide(userText){
   // Signed in, the server saves the exchange; chatId says which saved chat it continues.
-  return window.MindspaceBackend.sendToGuide(guideId, lang, conversationHistory, userText, currentUser ? currentChatId : null);
+  const saving = currentUser && !temporaryMode;
+  return window.MindspaceBackend.sendToGuide(guideId, lang, conversationHistory, userText, saving ? currentChatId : null, { temporary: !!currentUser && temporaryMode });
 }
 
 const input = document.getElementById('msg-input');
@@ -769,6 +786,8 @@ const toolkit = window.MindspaceToolkit.create({
   say,
   focusInput: () => input.focus(),
   popoverHost: document.querySelector('.composer-row'),
+  account: window.MindspaceAccount,
+  getUser: () => currentUser,
 });
 toolkit.mountTools(document.getElementById('tools-btn'));
 document.getElementById('head-status').textContent =
@@ -782,6 +801,9 @@ const tt = (key, vars) => t(lang, key, vars);
 let currentUser = null;
 let currentChatId = null;
 let chatList = null;
+let temporaryMode = false;
+const tempBtn = document.getElementById('temp-btn');
+const exportBtn = document.getElementById('export-btn');
 const sidebarToggle = document.getElementById('sidebar-toggle');
 const mobileLayout = window.matchMedia('(max-width: 820px)');
 
@@ -814,7 +836,7 @@ function systemNote(text){
 
 // After each reply: remember which saved chat we are in, and refresh the list.
 function noteSaved(data){
-  if(!currentUser) return;
+  if(!currentUser || temporaryMode) return;
   if(data.chatId){
     currentChatId = data.chatId;
     syncUrl();
@@ -826,6 +848,7 @@ function noteSaved(data){
 }
 
 async function loadChat(id){
+  setTemporary(false, true);
   const chat = await window.MindspaceAccount.getChat(id);
   if(!chat){
     if(currentChatId === id || params.get('chat') === id){ currentChatId = null; syncUrl(); }
@@ -852,7 +875,44 @@ async function loadChat(id){
   return true;
 }
 
+// Temporary chat: answered like any other, but the server saves nothing.
+function setTemporary(on, silent){
+  if(on === temporaryMode) return;
+  temporaryMode = on;
+  tempBtn.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('temporary', on);
+  if(on){ currentChatId = null; syncUrl(); if(chatList) chatList.setActive(null); }
+  input.placeholder = tt(on ? 'composer_placeholder_temp' : 'composer_placeholder_acct');
+  if(!silent) systemNote(tt(on ? 'temp_on' : 'temp_off'));
+}
+tempBtn.addEventListener('click', () => setTemporary(!temporaryMode));
+
+// Download what is on screen as a plain text file (works signed in or out).
+function exportChat(){
+  const lines = [tt('export_head', { name: guide.name[lang] }), new Date().toLocaleString(lang), ''];
+  thread.querySelectorAll('.row').forEach((r) => {
+    const m = r.querySelector('.msg');
+    const text = m ? m.innerText.trim() : '';
+    if(text) lines.push((r.classList.contains('user') ? tt('export_you') : guide.name[lang]) + ': ' + text, '');
+  });
+  lines.push('---', tt('export_foot'), '');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }));
+  a.download = 'mindspace-chat.txt';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+exportBtn.addEventListener('click', exportChat);
+exportBtn.title = exportBtn.ariaLabel = t(lang, 'export_btn');
+exportBtn.setAttribute('aria-label', t(lang, 'export_btn'));
+// The download button appears once there is something of yours to download.
+new MutationObserver(() => { exportBtn.style.display = thread.querySelector('.row.user') ? '' : 'none'; })
+  .observe(thread, { childList: true });
+
 function startNewChat(){
+  setTemporary(false, true);
   resetThread();
   currentChatId = null;
   syncUrl();
@@ -884,6 +944,9 @@ document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeDrawer
   }
   currentUser = user;
   document.body.classList.add('has-sidebar');
+  tempBtn.style.display = '';
+  tempBtn.title = tt('temp_btn');
+  tempBtn.setAttribute('aria-label', tt('temp_btn'));
   saveBtn.style.display = 'none'; // the on-device save toggle is not needed when chats are saved to the account
   input.placeholder = tt('composer_placeholder_acct');
   document.getElementById('composer-note').textContent = tt('composer_note_acct', { name: user.username });

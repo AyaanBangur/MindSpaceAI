@@ -80,7 +80,7 @@ app.add_middleware(
     allow_origins=origins.EXTRA_ORIGINS,
     allow_origin_regex=origins.LOCAL_ORIGIN_RE.pattern,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 app.include_router(accounts_api.router)
@@ -94,6 +94,8 @@ class ChatRequest(BaseModel):
     # Only used when signed in: the saved chat this message continues. Omit to
     # start a new saved chat.
     chatId: Optional[str] = Field(default=None, max_length=32)
+    # A temporary chat is never saved, even when signed in (like a private window).
+    temporary: bool = False
 
     @field_validator("history", mode="before")
     @classmethod
@@ -203,7 +205,7 @@ async def chat(req: ChatRequest, request: Request):
     # Signed in: keep the exchange. A message that was never answered
     # ("unavailable") is not kept: the person will retry it. Failing to save
     # never fails the chat; the person is told it was not saved.
-    if user is not None and result["status"] != "unavailable":
+    if user is not None and not req.temporary and result["status"] != "unavailable":
         try:
             saved = await run_in_threadpool(
                 accounts.record_exchange, user["id"], req.chatId, req.guideId, req.lang, req.message, result

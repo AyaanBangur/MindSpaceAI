@@ -237,6 +237,109 @@
     },
   };
 
+  /* ---- strings for the tools added later: mood history, safety plan, tell someone, calm sounds ---- */
+  Object.assign(S.en.tiles, {
+    mood: ['📈', 'My mood', 'how the week has gone'],
+    plan: ['🛟', 'My safety plan', 'steps for hard moments'],
+    tell: ['🗣️', 'Tell someone', 'words for a hard talk'],
+    calm: ['🎧', 'Calm sounds', 'rain, ocean, fan'],
+  });
+  Object.assign(S.en, {
+    md_title: 'My mood', md_signedout: 'Your mood history is saved with a free account, so you can see how the days and weeks are going. Without one, a check-in still works; it just isn’t kept.',
+    md_signup: 'Create a free account', md_loading: 'Loading…', md_error: 'Couldn’t load your history just now.',
+    md_empty: 'No check-ins yet. Do one and it will show up here.', md_checkin: 'Check in', md_saved: 'Saved to your mood history.', md_see: 'See my mood',
+    md_summary: '{n} check-ins in the last 2 weeks · usually {avg}', md_often: 'Most often: {list}',
+    md_trend_up: 'A bit brighter than the week before.', md_trend_down: 'A bit heavier than the week before. Be kind to yourself.', md_trend_same: 'About the same as the week before.',
+    md_private: 'Only you can see this.', md_clear: 'Clear history', md_clear_confirm: 'Delete your whole mood history? This can’t be undone.', md_cleared: 'Mood history cleared.',
+    sp_title: 'My safety plan',
+    sp_intro: 'A safety plan is a few steps, in your own words, for the moments when things get really hard. It works best when you make it on a calmer day. It takes about five minutes.',
+    sp_start: 'Build my plan', sp_edit: 'Edit', sp_add: '+ Add another', sp_back: 'Back', sp_step: '{n} of {total}', sp_next: 'Next', sp_save: 'Save plan',
+    sp_saved: 'Saved to your account. Only you can see it.', sp_unsaved: 'Not saved. Create a free account to keep it, or download it now.', sp_unsaved_link: 'Create a free account',
+    sp_save_failed: 'Couldn’t save just now.', sp_retry: 'Try saving again', sp_copy: 'Copy', sp_copied: 'Copied', sp_download: 'Download',
+    sp_delete: 'Delete my plan', sp_delete_confirm: 'Delete your safety plan? This can’t be undone.', sp_loading: 'Loading…', sp_empty: 'Add at least one thing first.',
+    sp_help_h: 'If you are in danger or can’t keep yourself safe:',
+    sp_help: [['Call or text 988 (Suicide & Crisis Lifeline)', 'tel:988'], ['Text HOME to 741741 (Crisis Text Line)', 'sms:741741&body=HOME'], ['Emergency: call 911', 'tel:911']],
+    sp_file_title: 'My safety plan',
+    sp_sec: [
+      { key: 'warning', h: 'My warning signs', q: 'What do I notice when things start getting hard?', hint: 'Thoughts, feelings, or things I do (or stop doing).', ph: 'e.g. I stop answering messages' },
+      { key: 'coping', h: 'Things I can do on my own', q: 'What helps me get through a rough hour, even a little?', hint: 'Small things count.', ph: 'e.g. a walk, music, a shower' },
+      { key: 'people_places', h: 'People and places that help me feel okay', q: 'Who or where helps, even if I don’t talk about it?', hint: 'Being around others can help.', ph: 'e.g. my cousin, the library' },
+      { key: 'contacts', h: 'People I can ask for help', q: 'Who can I reach out to if it gets bigger? Name and how to reach them.', hint: 'An adult I trust is a good one to include.', ph: 'e.g. Aunt Rosa, 555-0100' },
+      { key: 'safer_space', h: 'Making my space safer', q: 'Is there anything I can put out of reach, or ask someone to keep for a while?', hint: 'This one is optional but it matters.', ph: 'e.g. ask Mum to keep my medicines' },
+      { key: 'reasons', h: 'What matters to me', q: 'What is one reason to keep going, big or small?', hint: 'A person, a pet, a goal, a song.', ph: 'e.g. my little brother, my dog' },
+    ],
+    tl_title: 'Tell someone', tl_q1: 'Who do you want to tell?',
+    tl_who: [['parent', 'A parent or carer'], ['school', 'A teacher or counselor'], ['friend', 'A friend'], ['doctor', 'A doctor']],
+    tl_q2: 'What do you want them to know? Tap any that fit.',
+    tl_topics: [['low', 'I’ve been feeling really low'], ['anxious', 'I’ve been anxious a lot'], ['happened', 'Something happened'], ['bullied', 'I’m being bullied'], ['coping', 'I’m not coping well'], ['talk', 'I just need to talk']],
+    tl_q3: 'How will you tell them?', tl_how: [['text', 'Text or message'], ['person', 'In person']],
+    tl_result: 'Here’s a draft. Change it so it sounds like you.',
+    tl_open_text: { parent: 'Hey, can we talk later? There’s something I’ve been wanting to tell you.', school: 'Hi, could we find a few minutes to talk privately? There’s something I’d like some help with.', friend: 'Hey, are you free to talk? I’ve been wanting to tell you something.', doctor: 'Hello, I’d like to talk about something at my next appointment.' },
+    tl_open_person: 'There’s something hard I want to tell you, and it’s a bit scary to say.',
+    tl_body: { low: 'I’ve been feeling really low', anxious: 'I’ve been anxious a lot', happened: 'something happened that’s been on my mind', bullied: 'I’m being bullied and it’s getting to me', coping: 'I’m not coping very well', talk: 'I just need someone to talk to' },
+    tl_lately: 'Lately, {list}.', tl_lately_none: 'Lately things have been hard.', tl_and: ', and ',
+    tl_ask: { parent: 'I’m not asking you to fix it. I just don’t want to deal with it alone.', school: 'I’d like to know what help is available.', friend: 'I could really use a friend right now.', doctor: 'I’d like to find out what help is available.' },
+    tl_copy: 'Copy', tl_copied: 'Copied', tl_redo: 'Start over',
+    tl_tips: ['Pick a calm moment, not the middle of something else.', 'You don’t have to explain everything. Starting is enough.', 'If they don’t react how you hoped, that says something about them, not you. Try someone else.'],
+    tl_safe: 'If you’re in danger right now, don’t wait: call or text 988.', tl_nerves: 'Talk it through with {name}',
+    tl_say: 'I want to tell someone how I’m feeling, but I’m nervous about it.',
+    cm_title: 'Calm sounds', cm_hint: 'Pick a sound. Headphones help.',
+    cm_sounds: [['rain', '🌧️', 'Rain'], ['ocean', '🌊', 'Ocean'], ['fan', '🌀', 'Soft fan']],
+    cm_vol: 'Volume', cm_timer: 'Stop after', cm_t: [[10, '10 min'], [30, '30 min'], [0, 'I’ll stop it']],
+    cm_stop: 'Stop sound', cm_playing: 'Playing: {sound}', cm_ended: 'The sound has finished.', cm_nosupport: 'Sound isn’t available in this browser.',
+  });
+
+  Object.assign(S.es.tiles, {
+    mood: ['📈', 'Mi ánimo', 'cómo va la semana'],
+    plan: ['🛟', 'Mi plan de seguridad', 'pasos para momentos difíciles'],
+    tell: ['🗣️', 'Contárselo a alguien', 'palabras para una charla difícil'],
+    calm: ['🎧', 'Sonidos calmantes', 'lluvia, mar, ventilador'],
+  });
+  Object.assign(S.es, {
+    md_title: 'Mi ánimo', md_signedout: 'Tu historial de ánimo se guarda con una cuenta gratis, para que veas cómo van los días y las semanas. Sin cuenta, el chequeo funciona igual; solo que no se guarda.',
+    md_signup: 'Crear una cuenta gratis', md_loading: 'Cargando…', md_error: 'No pudimos cargar tu historial ahora.',
+    md_empty: 'Aún no hay chequeos. Haz uno y aparecerá aquí.', md_checkin: 'Chequeo', md_saved: 'Guardado en tu historial de ánimo.', md_see: 'Ver mi ánimo',
+    md_summary: '{n} chequeos en las últimas 2 semanas · normalmente {avg}', md_often: 'Lo más frecuente: {list}',
+    md_trend_up: 'Un poco mejor que la semana anterior.', md_trend_down: 'Un poco más pesada que la semana anterior. Sé amable contigo.', md_trend_same: 'Parecida a la semana anterior.',
+    md_private: 'Solo tú puedes verlo.', md_clear: 'Borrar historial', md_clear_confirm: '¿Borrar todo tu historial de ánimo? No se puede deshacer.', md_cleared: 'Historial de ánimo borrado.',
+    sp_title: 'Mi plan de seguridad',
+    sp_intro: 'Un plan de seguridad son unos pasos, con tus propias palabras, para los momentos en que todo se pone muy difícil. Funciona mejor si lo haces en un día más tranquilo. Lleva unos cinco minutos.',
+    sp_start: 'Crear mi plan', sp_edit: 'Editar', sp_add: '+ Añadir otro', sp_back: 'Atrás', sp_step: '{n} de {total}', sp_next: 'Siguiente', sp_save: 'Guardar plan',
+    sp_saved: 'Guardado en tu cuenta. Solo tú puedes verlo.', sp_unsaved: 'No guardado. Crea una cuenta gratis para conservarlo, o descárgalo ahora.', sp_unsaved_link: 'Crear una cuenta gratis',
+    sp_save_failed: 'No se pudo guardar ahora.', sp_retry: 'Intentar guardar otra vez', sp_copy: 'Copiar', sp_copied: 'Copiado', sp_download: 'Descargar',
+    sp_delete: 'Borrar mi plan', sp_delete_confirm: '¿Borrar tu plan de seguridad? No se puede deshacer.', sp_loading: 'Cargando…', sp_empty: 'Añade al menos una cosa primero.',
+    sp_help_h: 'Si estás en peligro o no puedes mantenerte a salvo:',
+    sp_help: [['Llama o escribe al 988 (Línea de Crisis y Suicidio, EE. UU.)', 'tel:988'], ['Envía HOME al 741741 (Crisis Text Line)', 'sms:741741&body=HOME'], ['Emergencia: llama al 911', 'tel:911']],
+    sp_file_title: 'Mi plan de seguridad',
+    sp_sec: [
+      { key: 'warning', h: 'Mis señales de alerta', q: '¿Qué noto cuando las cosas empiezan a ponerse difíciles?', hint: 'Pensamientos, emociones, o cosas que hago (o dejo de hacer).', ph: 'p. ej. dejo de contestar mensajes' },
+      { key: 'coping', h: 'Lo que puedo hacer yo solo/a', q: '¿Qué me ayuda a pasar una hora difícil, aunque sea un poco?', hint: 'Las cosas pequeñas cuentan.', ph: 'p. ej. caminar, música, una ducha' },
+      { key: 'people_places', h: 'Personas y lugares que me hacen sentir mejor', q: '¿Quién o dónde me ayuda, aunque no hable del tema?', hint: 'Estar con otras personas puede ayudar.', ph: 'p. ej. mi primo, la biblioteca' },
+      { key: 'contacts', h: 'Personas a quienes puedo pedir ayuda', q: '¿A quién puedo acudir si se hace más grande? Nombre y cómo contactarle.', hint: 'Un adulto de confianza es buena idea.', ph: 'p. ej. tía Rosa, 555-0100' },
+      { key: 'safer_space', h: 'Hacer mi espacio más seguro', q: '¿Hay algo que pueda poner fuera de mi alcance o pedir a alguien que guarde un tiempo?', hint: 'Es opcional, pero importa.', ph: 'p. ej. pedir a mamá que guarde mis medicinas' },
+      { key: 'reasons', h: 'Lo que me importa', q: '¿Cuál es una razón para seguir adelante, grande o pequeña?', hint: 'Una persona, una mascota, una meta, una canción.', ph: 'p. ej. mi hermanito, mi perro' },
+    ],
+    tl_title: 'Contárselo a alguien', tl_q1: '¿A quién quieres contárselo?',
+    tl_who: [['parent', 'Mamá, papá o quien me cuida'], ['school', 'Un profesor o consejero'], ['friend', 'Un amigo o amiga'], ['doctor', 'Un médico']],
+    tl_q2: '¿Qué quieres que sepa? Toca lo que encaje.',
+    tl_topics: [['low', 'Me he sentido muy decaído/a'], ['anxious', 'Tengo mucha ansiedad'], ['happened', 'Pasó algo'], ['bullied', 'Me hacen bullying'], ['coping', 'No lo estoy llevando bien'], ['talk', 'Solo necesito hablar']],
+    tl_q3: '¿Cómo se lo vas a decir?', tl_how: [['text', 'Mensaje de texto'], ['person', 'En persona']],
+    tl_result: 'Aquí tienes un borrador. Cámbialo para que suene como tú.',
+    tl_open_text: { parent: 'Hola, ¿podemos hablar más tarde? Hay algo que quería contarte.', school: 'Hola, ¿podríamos encontrar unos minutos para hablar en privado? Hay algo en lo que me gustaría recibir ayuda.', friend: 'Hola, ¿puedes hablar? Quería contarte algo.', doctor: 'Hola, me gustaría hablar de algo en mi próxima cita.' },
+    tl_open_person: 'Hay algo difícil que quiero contarte, y da un poco de miedo decirlo.',
+    tl_body: { low: 'me he sentido muy decaído/a', anxious: 'he tenido mucha ansiedad', happened: 'pasó algo que me da vueltas en la cabeza', bullied: 'me hacen bullying y me está afectando', coping: 'no lo estoy llevando muy bien', talk: 'solo necesito hablar con alguien' },
+    tl_lately: 'Últimamente {list}.', tl_lately_none: 'Últimamente las cosas han sido difíciles.', tl_and: ', y ',
+    tl_ask: { parent: 'No te pido que lo arregles. Solo no quiero pasar por esto solo/a.', school: 'Me gustaría saber qué ayuda hay disponible.', friend: 'Me vendría muy bien un amigo ahora mismo.', doctor: 'Me gustaría saber qué ayuda hay disponible.' },
+    tl_copy: 'Copiar', tl_copied: 'Copiado', tl_redo: 'Empezar de nuevo',
+    tl_tips: ['Elige un momento tranquilo, no en medio de otra cosa.', 'No tienes que explicarlo todo. Empezar ya es suficiente.', 'Si no reaccionan como esperabas, eso habla de ellos, no de ti. Prueba con otra persona.'],
+    tl_safe: 'Si estás en peligro ahora mismo, no esperes: llama o escribe al 988.', tl_nerves: 'Habla de esto con {name}',
+    tl_say: 'Quiero contarle a alguien cómo me siento, pero me da nervios.',
+    cm_title: 'Sonidos calmantes', cm_hint: 'Elige un sonido. Con audífonos es mejor.',
+    cm_sounds: [['rain', '🌧️', 'Lluvia'], ['ocean', '🌊', 'Mar'], ['fan', '🌀', 'Ventilador suave']],
+    cm_vol: 'Volumen', cm_timer: 'Parar después de', cm_t: [[10, '10 min'], [30, '30 min'], [0, 'Lo paro yo']],
+    cm_stop: 'Parar sonido', cm_playing: 'Sonando: {sound}', cm_ended: 'El sonido terminó.', cm_nosupport: 'El sonido no está disponible en este navegador.',
+  });
+
   function h(tag, props, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) {
@@ -347,6 +450,12 @@
         function stepResult() {
           const mood = get('faces_say')[state.score - 1] + (state.feelings.length ? ': ' + state.feelings.map((f) => f.toLowerCase()).join(', ') : '');
           const nodes = [h('p', { class: 'tresult' }, get('ci_r')[state.score - 1])];
+          const A = acct();
+          const savedNote = h('p', { class: 'tnote' });
+          if (A) {
+            nodes.push(savedNote);
+            A.saveMood(state.score, state.feelings).then((r) => { if (r && r.ok) savedNote.textContent = tr('md_saved'); });
+          }
           if (state.score === 1) {
             nodes.push(h('p', { class: 'tnote' }, tr('ci_help')),
               h('div', { class: 'tactions' },
@@ -356,7 +465,7 @@
           const talk = btn(tr('talk_about_it'), state.score === 1 ? 'ghost' : 'primary', () => {
             if (say(tr('ci_say', { mood }))) { talk.disabled = true; talk.textContent = tr('sent'); }
           });
-          nodes.push(h('div', { class: 'tactions' }, talk, btn(tr('try_tool'), 'ghost', () => { if (!pop) showTools(); })));
+          nodes.push(h('div', { class: 'tactions' }, talk, A ? btn(tr('md_see'), 'ghost', () => mood()) : null, btn(tr('try_tool'), 'ghost', () => { if (!pop) showTools(); })));
           setBody(body, nodes, el);
         }
 
@@ -596,12 +705,355 @@
       });
     }
 
+    // The signed-in account helper, or null. Tools that save things use it.
+    const acct = () => (opts.getUser && opts.getUser() && opts.account) || null;
+    const signupHref = () => 'account.html?mode=signup&lang=' + langKey;
+
+    /* ------------------------------- mood history ------------------------------ */
+    function mood() {
+      return card('mood', '📈', tr('md_title'), (body, { el }) => {
+        const A = acct();
+        const faces = get('faces_say');
+        if (!A) {
+          setBody(body, [
+            h('p', { class: 'tresult' }, tr('md_signedout')),
+            h('div', { class: 'tactions' },
+              h('a', { class: 'tbtn primary', href: signupHref() }, tr('md_signup')),
+              btn(tr('md_checkin'), 'ghost', () => checkin())),
+          ], el);
+          return;
+        }
+        setBody(body, [h('p', { class: 'tnote' }, tr('md_loading'))], el);
+        A.listMoods(14).then((list) => {
+          if (!list) { setBody(body, [h('p', { class: 'tresult' }, tr('md_error'))], el); return; }
+          if (!list.length) {
+            setBody(body, [h('p', { class: 'tresult' }, tr('md_empty')), h('div', { class: 'tactions' }, btn(tr('md_checkin'), 'primary', () => checkin()))], el);
+            return;
+          }
+          const icons = ['😣', '😕', '😐', '🙂', '😄'];
+          const dayKey = (d) => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+          const byDay = new Map();
+          list.forEach((m) => { const k = dayKey(new Date(m.at * 1000)); (byDay.get(k) || byDay.set(k, []).get(k)).push(m.score); });
+          let weekday;
+          try { const f = new Intl.DateTimeFormat(opts.lang, { weekday: 'narrow' }); weekday = (d) => f.format(d); } catch (e) { weekday = (d) => ['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()]; }
+          const cols = [];
+          for (let i = 13; i >= 0; i--) {
+            const d = new Date(); d.setDate(d.getDate() - i);
+            const scores = byDay.get(dayKey(d)) || [];
+            const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+            const r = Math.round(avg);
+            cols.push(h('div', { class: 'mcol', role: 'img', 'aria-label': weekday(d) + ': ' + (r ? faces[r - 1] : '–') },
+              h('span', { class: 'memo', 'aria-hidden': 'true' }, r ? icons[r - 1] : ''),
+              h('div', { class: 'mbar ' + (r ? 's' + r : 'empty'), style: 'height:' + (r ? (avg / 5) * 100 : 6) + '%' }),
+              h('span', { class: 'mday', 'aria-hidden': 'true' }, weekday(d))));
+          }
+          const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+          const overall = mean(list.map((m) => m.score));
+          const cut = Date.now() / 1000 - 7 * 86400;
+          const recent = list.filter((m) => m.at >= cut).map((m) => m.score);
+          const before = list.filter((m) => m.at < cut).map((m) => m.score);
+          const counts = {};
+          list.forEach((m) => m.feelings.forEach((f) => { counts[f] = (counts[f] || 0) + 1; }));
+          const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 3);
+          const nodes = [
+            h('div', { class: 'mood-chart' }, cols),
+            h('p', { class: 'tresult small' }, tr('md_summary', { n: list.length, avg: faces[Math.round(overall) - 1] })),
+          ];
+          if (top.length) nodes.push(h('p', { class: 'tnote' }, tr('md_often', { list: top.join(', ').toLowerCase() })));
+          if (recent.length && before.length) {
+            const diff = mean(recent) - mean(before);
+            nodes.push(h('p', { class: 'tresult small' }, tr(diff > 0.4 ? 'md_trend_up' : diff < -0.4 ? 'md_trend_down' : 'md_trend_same')));
+          }
+          nodes.push(h('p', { class: 'tnote' }, tr('md_private')),
+            h('div', { class: 'tactions' },
+              btn(tr('md_checkin'), 'primary', () => checkin()),
+              btn(tr('md_clear'), 'ghost', async () => {
+                if (!window.confirm(tr('md_clear_confirm'))) return;
+                await A.clearMoods();
+                setBody(body, [h('p', { class: 'tresult' }, tr('md_cleared'))], el);
+              })));
+          setBody(body, nodes, el);
+        });
+      });
+    }
+
+    /* ------------------------------- safety plan ------------------------------- */
+    function plan() {
+      return card('plan', '🛟', tr('sp_title'), (body, { el }) => {
+        const A = acct();
+        const sections = get('sp_sec');
+        let data = {};
+        sections.forEach((s) => { data[s.key] = []; });
+        let saved = false;
+        const hasAny = () => sections.some((s) => data[s.key].length);
+
+        const plainText = () => {
+          const lines = [tr('sp_file_title'), ''];
+          sections.forEach((s) => { if (data[s.key].length) { lines.push(s.h); data[s.key].forEach((i) => lines.push('- ' + i)); lines.push(''); } });
+          lines.push(tr('sp_help_h'));
+          get('sp_help').forEach(([label]) => lines.push('- ' + label));
+          return lines.join('\n') + '\n';
+        };
+
+        function intro() {
+          setBody(body, [
+            h('p', { class: 'tresult' }, tr('sp_intro')),
+            h('div', { class: 'tactions' }, btn(tr('sp_start'), 'primary', () => editStep(0))),
+          ], el);
+        }
+
+        function editStep(i) {
+          const sec = sections[i];
+          const last = i === sections.length - 1;
+          const rows = h('div', { class: 'sp-rows' });
+          const inputs = [];
+          const addRow = (val, focus) => {
+            if (inputs.length >= 8) return null;
+            const inp = h('input', { class: 'sp-input', type: 'text', maxlength: '200', placeholder: sec.ph, 'aria-label': sec.h });
+            inp.value = val || '';
+            inp.addEventListener('keydown', (e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              const at = inputs.indexOf(inp);
+              if (at === inputs.length - 1) { if (inp.value.trim()) addRow('', true); } else inputs[at + 1].focus();
+            });
+            inputs.push(inp);
+            rows.append(inp);
+            if (focus) inp.focus();
+            return inp;
+          };
+          (data[sec.key].length ? data[sec.key] : ['']).forEach((v) => addRow(v, false));
+          const collect = () => { data[sec.key] = inputs.map((x) => x.value.trim()).filter(Boolean); };
+          const error = h('p', { class: 'terror', role: 'alert' });
+          const nodes = [
+            h('p', { class: 'gr-prog' }, tr('sp_step', { n: i + 1, total: sections.length })),
+            h('p', { class: 'tq' }, sec.q), h('p', { class: 'tnote' }, sec.hint), rows,
+            h('div', { class: 'tactions' }, btn(tr('sp_add'), 'ghost', () => addRow('', true))),
+            error,
+            h('div', { class: 'tactions' },
+              i > 0 ? btn(tr('sp_back'), 'ghost', () => { collect(); editStep(i - 1); }) : null,
+              btn(last ? tr('sp_save') : tr('sp_next'), 'primary', async () => {
+                collect();
+                if (!last) { editStep(i + 1); return; }
+                if (!hasAny()) { error.textContent = tr('sp_empty'); return; }
+                await save();
+              })),
+          ];
+          setBody(body, nodes, el);
+          if (inputs[0]) inputs[0].focus();
+        }
+
+        async function save() {
+          saved = false;
+          if (!A) { view(false); return; }
+          setBody(body, [h('p', { class: 'tnote' }, tr('sp_loading'))], el);
+          const r = await A.saveSafetyPlan(data);
+          if (r.ok) { data = Object.assign(data, r.data.safetyPlan.plan); saved = true; view(false); } else view(true);
+        }
+
+        function view(failed) {
+          const nodes = [];
+          sections.forEach((s) => {
+            if (!data[s.key].length) return;
+            nodes.push(h('div', { class: 'sp-sec' }, h('h3', { class: 'sp-h' }, s.h), h('ul', { class: 'sp-list' }, data[s.key].map((i) => h('li', {}, i)))));
+          });
+          nodes.push(h('div', { class: 'sp-help' }, h('p', { class: 'tq' }, tr('sp_help_h')),
+            h('div', { class: 'tactions' }, get('sp_help').map(([label, href], n) => h('a', { class: 'tbtn ' + (n === 0 ? 'primary' : 'ghost'), href }, label)))));
+          const note = h('p', { class: 'tnote' });
+          if (saved) note.textContent = tr('sp_saved');
+          else if (A) note.textContent = tr('sp_save_failed');
+          else note.append(tr('sp_unsaved') + ' ', h('a', { href: signupHref() }, tr('sp_unsaved_link')));
+          nodes.push(note);
+          const copy = btn(tr('sp_copy'), 'ghost', async () => {
+            try { await navigator.clipboard.writeText(plainText()); copy.textContent = tr('sp_copied'); } catch (e) { /* blocked */ }
+          });
+          const actions = [
+            btn(tr('sp_download'), 'primary', () => {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([plainText()], { type: 'text/plain' }));
+              a.download = 'mindspace-safety-plan.txt';
+              document.body.append(a); a.click(); a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }),
+            copy, btn(tr('sp_edit'), 'ghost', () => editStep(0)),
+          ];
+          if (failed) actions.unshift(btn(tr('sp_retry'), 'primary', () => save()));
+          if (saved) actions.push(btn(tr('sp_delete'), 'ghost', async () => {
+            if (!window.confirm(tr('sp_delete_confirm'))) return;
+            await A.deleteSafetyPlan();
+            sections.forEach((s) => { data[s.key] = []; });
+            saved = false;
+            intro();
+          }));
+          nodes.push(h('div', { class: 'tactions' }, actions));
+          setBody(body, nodes, el);
+        }
+
+        if (A) {
+          setBody(body, [h('p', { class: 'tnote' }, tr('sp_loading'))], el);
+          A.getSafetyPlan().then((got) => {
+            if (got && got.plan) { Object.assign(data, got.plan); saved = true; view(false); } else intro();
+          });
+        } else intro();
+      });
+    }
+
+    /* ------------------------------ tell someone ------------------------------ */
+    function tell() {
+      return card('tell', '🗣️', tr('tl_title'), (body, { el }) => {
+        const state = { who: null, topics: [], how: null };
+
+        function stepWho() {
+          setBody(body, [
+            h('p', { class: 'tq' }, tr('tl_q1')),
+            h('div', { class: 'chips wrap' }, get('tl_who').map(([id, label]) => h('button', { class: 'chip big', type: 'button', onclick: () => { state.who = id; stepTopics(); } }, label))),
+          ], el);
+        }
+
+        function stepTopics() {
+          const chosen = new Set(state.topics);
+          const chips = get('tl_topics').map(([id, label]) => {
+            const b = h('button', { class: 'chip toggle', type: 'button', 'aria-pressed': String(chosen.has(id)) }, label);
+            b.addEventListener('click', () => { const on = !chosen.has(id); if (on) chosen.add(id); else chosen.delete(id); b.setAttribute('aria-pressed', String(on)); });
+            return b;
+          });
+          const go = () => { state.topics = Array.from(chosen); stepHow(); };
+          setBody(body, [
+            h('p', { class: 'tq' }, tr('tl_q2')), h('div', { class: 'chips wrap' }, chips),
+            h('div', { class: 'tactions' }, btn(tr('next'), 'primary', go), btn(tr('skip'), 'ghost', go)),
+          ], el);
+        }
+
+        function stepHow() {
+          setBody(body, [
+            h('p', { class: 'tq' }, tr('tl_q3')),
+            h('div', { class: 'chips wrap' }, get('tl_how').map(([id, label]) => h('button', { class: 'chip big', type: 'button', onclick: () => { state.how = id; result(); } }, label))),
+          ], el);
+        }
+
+        function draft() {
+          const parts = state.topics.map((id) => get('tl_body')[id]).filter(Boolean);
+          const open = state.how === 'person' ? tr('tl_open_person') : get('tl_open_text')[state.who];
+          const middle = parts.length ? tr('tl_lately', { list: parts.join(tr('tl_and')) }) : tr('tl_lately_none');
+          return [open, middle, get('tl_ask')[state.who]].join(' ');
+        }
+
+        function result() {
+          const area = h('textarea', { class: 'tl-draft', rows: '6', 'aria-label': tr('tl_result') });
+          area.value = draft();
+          const copy = btn(tr('tl_copy'), 'primary', async () => {
+            try { await navigator.clipboard.writeText(area.value); copy.textContent = tr('tl_copied'); } catch (e) { area.select(); }
+          });
+          setBody(body, [
+            h('p', { class: 'tresult' }, tr('tl_result')), area,
+            h('ul', { class: 'tl-tips' }, get('tl_tips').map((x) => h('li', {}, x))),
+            h('p', { class: 'tnote' }, tr('tl_safe')),
+            h('div', { class: 'tactions' }, copy,
+              btn(tr('tl_nerves', { name }), 'ghost', () => { say(tr('tl_say')); }),
+              btn(tr('tl_redo'), 'ghost', () => { state.who = null; state.topics = []; state.how = null; stepWho(); })),
+          ], el);
+        }
+
+        stepWho();
+      });
+    }
+
+    /* ------------------------------ calm sounds ------------------------------ */
+    // Generated in the browser with the Web Audio API (filtered noise), so there
+    // are no audio files to load and nothing leaves the device.
+    function calm() {
+      return card('calm', '🎧', tr('cm_title'), (body, { cleanup, el }) => {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) { setBody(body, [h('p', { class: 'tresult' }, tr('cm_nosupport'))], el); return; }
+        let ctx = null, master = null, nodes = [], current = null, timer = null, minutes = 30, volume = 0.5;
+        const status = h('p', { class: 'tresult small', 'aria-live': 'polite' }, '');
+
+        function teardown(fade) {
+          clearTimeout(timer); timer = null;
+          const old = nodes; nodes = [];
+          if (master && fade) { try { master.gain.setTargetAtTime(0, ctx.currentTime, 0.25); } catch (e) { /* closed */ } }
+          setTimeout(() => old.forEach((n) => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) { /* already stopped */ } }), fade ? 900 : 0);
+        }
+
+        function level() { return 0.02 + volume * volume * 0.5; } // gentle curve, never loud
+
+        function play(id) {
+          teardown(false);
+          if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.connect(ctx.destination); }
+          if (ctx.state === 'suspended') ctx.resume();
+          const len = ctx.sampleRate * 4;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const filters = [];
+          const bq = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; filters.push(n); return n; };
+          let chain;
+          const extra = [];
+          if (id === 'rain') chain = [bq('highpass', 500), bq('lowpass', 7000)];
+          else if (id === 'fan') chain = [bq('lowpass', 900), bq('peaking', 220, 0.8)];
+          else {
+            chain = [bq('lowpass', 520)];
+            const swell = ctx.createGain(); swell.gain.value = 0.55; filters.push(swell); chain.push(swell);
+            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+            const depth = ctx.createGain(); depth.gain.value = 0.4;
+            lfo.connect(depth); depth.connect(swell.gain); lfo.start(); extra.push(lfo, depth);
+          }
+          let last = src;
+          chain.forEach((n) => { last.connect(n); last = n; });
+          last.connect(master);
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(0, ctx.currentTime);
+          master.gain.setTargetAtTime(level(), ctx.currentTime, 0.4);
+          src.start();
+          nodes = [src, ...filters, ...extra];
+          current = id;
+          const label = get('cm_sounds').find((s) => s[0] === id)[2];
+          status.textContent = tr('cm_playing', { sound: label });
+          clearTimeout(timer);
+          if (minutes > 0) timer = setTimeout(() => { teardown(true); current = null; status.textContent = tr('cm_ended'); refresh(); }, minutes * 60000);
+          refresh();
+        }
+
+        function stop() { teardown(true); current = null; status.textContent = ''; refresh(); }
+        cleanup(() => { teardown(false); if (ctx) { const c = ctx; ctx = null; setTimeout(() => { try { c.close(); } catch (e) { /* closed */ } }, 50); } });
+
+        const soundBtns = get('cm_sounds').map(([id, icon, label]) => {
+          const b = h('button', { class: 'chip big', type: 'button', 'aria-pressed': 'false', onclick: () => play(id) }, h('span', { 'aria-hidden': 'true' }, icon), ' ' + label);
+          b.dataset.id = id;
+          return b;
+        });
+        const timerBtns = get('cm_t').map(([mins, label]) => {
+          const b = h('button', { class: 'chip toggle', type: 'button', 'aria-pressed': String(mins === minutes), onclick: () => {
+            minutes = mins; timerBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            if (current) play(current);
+          } }, label);
+          return b;
+        });
+        const vol = h('input', { class: 'cm-vol', type: 'range', min: '0', max: '1', step: '0.05', value: String(volume), 'aria-label': tr('cm_vol') });
+        vol.addEventListener('input', () => { volume = Number(vol.value); if (ctx && master && current) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); });
+        const stopBtn = btn(tr('cm_stop'), 'ghost', stop);
+        function refresh() {
+          soundBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === current)));
+          stopBtn.disabled = !current;
+        }
+        refresh();
+        setBody(body, [
+          h('p', { class: 'tq' }, tr('cm_hint')),
+          h('div', { class: 'chips wrap' }, soundBtns),
+          h('p', { class: 'tnote' }, tr('cm_vol')), vol,
+          h('p', { class: 'tnote' }, tr('cm_timer')), h('div', { class: 'chips wrap' }, timerBtns),
+          status, h('div', { class: 'tactions' }, stopBtn),
+        ], el);
+      });
+    }
+
     /* ------------------- tools popover / suggestions / follow-ups ------------------ */
     // One entry point for the tools: a "+" button beside the message box that
     // opens a compact list (the same pattern chat apps use for attachments and
     // tools). No big menu card in the conversation, no duplicate chip row.
-    const TOOL_FNS = { checkin, breathe, ground, write, untangle, wins, distract };
-    const TOOL_ORDER = ['checkin', 'breathe', 'ground', 'write', 'untangle', 'wins', 'distract'];
+    const TOOL_FNS = { checkin, mood, plan, breathe, calm, ground, write, untangle, tell, wins, distract };
+    const TOOL_ORDER = ['checkin', 'mood', 'plan', 'breathe', 'calm', 'ground', 'write', 'untangle', 'tell', 'wins', 'distract'];
     const SUGGEST = ['checkin', 'breathe', 'talk'];
     let pop = null, trigger = null, onOutside = null, onKey = null;
 

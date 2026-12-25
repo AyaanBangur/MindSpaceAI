@@ -35,10 +35,25 @@
     recover: (username, recoveryCode, newPassword) => call('POST', '/auth/recover', { username, recoveryCode, newPassword }),
     // Signed in: a fresh recovery code (the old one stops working). Needs the password.
     newRecoveryCode: (password) => call('POST', '/auth/recovery-code', { password }),
-    async listChats() {
-      const r = await call('GET', '/chats');
+    // With `q`, only chats whose title or messages contain it.
+    async listChats(q) {
+      const r = await call('GET', '/chats' + (q ? '?q=' + encodeURIComponent(q) : ''));
       return r.ok ? r.data.chats : null;
     },
+    // Mood history (the check-in tool saves here when signed in).
+    saveMood: (score, feelings) => call('POST', '/moods', { score, feelings }),
+    async listMoods(days) {
+      const r = await call('GET', '/moods?days=' + (days || 30));
+      return r.ok ? r.data.moods : null;
+    },
+    clearMoods: () => call('DELETE', '/moods'),
+    // The safety plan: one per person, in fixed sections.
+    async getSafetyPlan() {
+      const r = await call('GET', '/safety-plan');
+      return r.ok ? r.data.safetyPlan : null;
+    },
+    saveSafetyPlan: (plan) => call('PUT', '/safety-plan', { plan }),
+    deleteSafetyPlan: () => call('DELETE', '/safety-plan'),
     async getChat(id) {
       const r = await call('GET', '/chats/' + encodeURIComponent(id));
       return r.ok ? r.data.chat : null;

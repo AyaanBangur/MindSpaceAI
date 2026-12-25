@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import hmac
 import os
 import re
@@ -43,6 +44,12 @@ MAX_CHATS_PER_USER = 200
 MAX_MESSAGES_PER_CHAT = 400
 MAX_TITLE_CHARS = 80
 MAX_REPLY_CHARS = 8000
+MAX_MOODS_PER_USER = 3000
+MOOD_MAX_FEELINGS = 6
+MOOD_FEELING_CHARS = 24
+PLAN_SECTIONS = ("warning", "coping", "people_places", "contacts", "safer_space", "reasons")
+PLAN_MAX_ITEMS = 8
+PLAN_ITEM_CHARS = 200
 PANEL_STATUSES = ("crisis", "self_harm", "third_party")
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,24}$")
@@ -99,6 +106,19 @@ CREATE TABLE IF NOT EXISTS messages(
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS messages_chat ON messages(chat_id, id);
+CREATE TABLE IF NOT EXISTS moods(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score INTEGER NOT NULL CHECK(score BETWEEN 1 AND 5),
+  feelings TEXT NOT NULL DEFAULT '[]',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS moods_user ON moods(user_id, created_at);
+CREATE TABLE IF NOT EXISTS safety_plans(
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 """
 
 _ready: set[str] = set()
@@ -398,12 +418,24 @@ def record_exchange(
     return {"chatId": cid, "title": title}
 
 
-def list_chats(user_id: int) -> list[dict[str, Any]]:
+def list_chats(user_id: int, q: Optional[str] = None) -> list[dict[str, Any]]:
+    """The person's chats, newest first. With `q`, only chats whose title or
+    any message contains it (case-insensitive, plain text, never a pattern)."""
+    term = (q or "").strip()[:60]
     with closing(_connect()) as conn:
-        rows = conn.execute(
-            "SELECT * FROM chats WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC LIMIT 500",
-            (user_id,),
-        ).fetchall()
+        if term:
+            like = "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            rows = conn.execute(
+                "SELECT * FROM chats WHERE user_id = ? AND (title LIKE ? ESCAPE '\\' OR EXISTS ("
+                "SELECT 1 FROM messages WHERE chat_id = chats.id AND status IS NULL AND content LIKE ? ESCAPE '\\')) "
+                "ORDER BY updated_at DESC, rowid DESC LIMIT 500",
+                (user_id, like, like),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM chats WHERE user_id = ? ORDER BY updated_at DESC, rowid DESC LIMIT 500",
+                (user_id,),
+            ).fetchall()
     return [_chat_summary(r) for r in rows]
 
 
@@ -440,3 +472,87 @@ def delete_chat(user_id: int, chat_id: str) -> bool:
     with closing(_connect()) as conn, conn:
         cur = conn.execute("DELETE FROM chats WHERE id = ? AND user_id = ?", (chat_id, user_id))
         return cur.rowcount > 0
+
+
+# ---------------------------------------------------------------- mood log
+# The check-in tool saves its result here, for signed-in people only, so they
+# can see how the week has gone. Plain scores and the feeling words they tapped:
+# nothing they typed freely.
+
+def add_mood(user_id: int, score: int, feelings: list[str]) -> None:
+    if not isinstance(score, int) or isinstance(score, bool) or not 1 <= score <= 5:
+        raise AccountError("mood_invalid")
+    clean: list[str] = []
+    for f in (feelings or [])[:MOOD_MAX_FEELINGS]:
+        f = " ".join(str(f).split())[:MOOD_FEELING_CHARS]
+        if f and f not in clean:
+            clean.append(f)
+    with closing(_connect()) as conn, conn:
+        count = conn.execute("SELECT COUNT(*) FROM moods WHERE user_id = ?", (user_id,)).fetchone()[0]
+        if count >= MAX_MOODS_PER_USER:  # keep the newest: drop the oldest to make room
+            conn.execute(
+                "DELETE FROM moods WHERE id IN (SELECT id FROM moods WHERE user_id = ? ORDER BY created_at, id LIMIT ?)",
+                (user_id, count - MAX_MOODS_PER_USER + 1),
+            )
+        conn.execute(
+            "INSERT INTO moods(user_id, score, feelings, created_at) VALUES(?,?,?,?)",
+            (user_id, score, json.dumps(clean, ensure_ascii=False), _now()),
+        )
+
+
+def list_moods(user_id: int, days: int = 30) -> list[dict[str, Any]]:
+    days = max(1, min(int(days), 365))
+    since = _now() - days * 86400
+    with closing(_connect()) as conn:
+        rows = conn.execute(
+            "SELECT score, feelings, created_at FROM moods WHERE user_id = ? AND created_at >= ? ORDER BY created_at, id",
+            (user_id, since),
+        ).fetchall()
+    return [{"score": r["score"], "feelings": json.loads(r["feelings"]), "at": r["created_at"]} for r in rows]
+
+
+def clear_moods(user_id: int) -> None:
+    with closing(_connect()) as conn, conn:
+        conn.execute("DELETE FROM moods WHERE user_id = ?", (user_id,))
+
+
+# ---------------------------------------------------------------- safety plan
+# One plan per person, in their own words, in fixed sections. It is the most
+# personal thing stored here, so it is validated tightly and never logged.
+
+def clean_plan(plan: Any) -> dict[str, list[str]]:
+    if not isinstance(plan, dict):
+        raise AccountError("plan_invalid")
+    out: dict[str, list[str]] = {}
+    for key in PLAN_SECTIONS:
+        items = plan.get(key, [])
+        if not isinstance(items, list):
+            raise AccountError("plan_invalid")
+        cleaned = [" ".join(str(i).split())[:PLAN_ITEM_CHARS] for i in items[:PLAN_MAX_ITEMS] if isinstance(i, str)]
+        out[key] = [i for i in cleaned if i]
+    if not any(out.values()):
+        raise AccountError("plan_empty")
+    return out
+
+
+def get_safety_plan(user_id: int) -> Optional[dict[str, Any]]:
+    with closing(_connect()) as conn:
+        row = conn.execute("SELECT plan, updated_at FROM safety_plans WHERE user_id = ?", (user_id,)).fetchone()
+    return {"plan": json.loads(row["plan"]), "updatedAt": row["updated_at"]} if row else None
+
+
+def save_safety_plan(user_id: int, plan: Any) -> dict[str, Any]:
+    cleaned = clean_plan(plan)
+    now = _now()
+    with closing(_connect()) as conn, conn:
+        conn.execute(
+            "INSERT INTO safety_plans(user_id, plan, updated_at) VALUES(?,?,?) "
+            "ON CONFLICT(user_id) DO UPDATE SET plan = excluded.plan, updated_at = excluded.updated_at",
+            (user_id, json.dumps(cleaned, ensure_ascii=False), now),
+        )
+    return {"plan": cleaned, "updatedAt": now}
+
+
+def delete_safety_plan(user_id: int) -> bool:
+    with closing(_connect()) as conn, conn:
+        return conn.execute("DELETE FROM safety_plans WHERE user_id = ?", (user_id,)).rowcount > 0
