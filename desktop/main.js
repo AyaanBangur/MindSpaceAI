@@ -31,7 +31,7 @@ const SITE = siteOrigin();
 const PAGE = `${SITE}/buddy.html`;
 
 // ------------------------------------------------------------------ window
-const SIZES = { bubble: { w: 84, h: 84 }, panel: { w: 392, h: 640 } };
+const SIZES = { bubble: { w: 84, h: 84 }, peek: { w: 340, h: 84 }, panel: { w: 392, h: 640 } };
 const MARGIN = 12;
 let win = null;
 let tray = null;
@@ -150,7 +150,7 @@ function fromBuddyPage(event) {
   const frame = event.senderFrame;
   return !!(win && event.sender === win.webContents && frame && frame === win.webContents.mainFrame && frame.url.startsWith(SITE + '/'));
 }
-ipcMain.on('buddy:state', (event, state) => { if (fromBuddyPage(event) && ['hidden', 'bubble', 'panel'].includes(state)) setState(state); });
+ipcMain.on('buddy:state', (event, state) => { if (fromBuddyPage(event) && ['hidden', 'bubble', 'peek', 'panel'].includes(state)) setState(state); });
 ipcMain.on('buddy:open-site', (event, sitePath) => {
   if (fromBuddyPage(event) && typeof sitePath === 'string' && /^\/[a-z]+\.html(\?[\w=&%.-]*)?$/i.test(sitePath)) shell.openExternal(SITE + sitePath);
 });

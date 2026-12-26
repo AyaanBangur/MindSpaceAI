@@ -3,8 +3,11 @@
 A small always-on-top helper. It is **just Sol's face** in the bottom-right corner of the
 screen, even when the website isn't open, and it **never expands by itself**: not at
 start, not for the daily check-in, not for a nudge. When something is waiting the
-face wiggles and shows a dot (and a quiet notification appears); the panel opens
-only when you click. Click it for:
+face wiggles and shows a dot, a small **greeting bubble** appears beside it ("Hey, how
+are you doing today?"), and a quiet notification is sent. The bubble goes away by
+itself after 25 seconds or with its ×, and the dot stays; the panel opens only when
+you click the face or the bubble. The bubble uses neutral words only, even on a rough
+day, because it sits on a screen other people may see. Click the face for:
 
 - **Talk now**: a mini chat right there (the same chat, the same safety panels as the website)
 - **New conversation**: start fresh with Sol

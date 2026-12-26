@@ -84,5 +84,30 @@ class BuddyStartsAsAFace(unittest.TestCase):
         self.assertNotIn("'hidden'", close)
 
 
+class GreetingBubble(unittest.TestCase):
+    """The small bubble next to the face. It is on the desktop where others can see it,
+    so its words must be neutral; and it must never grab focus or open the panel."""
+
+    def test_the_shell_has_a_peek_size_and_allows_the_state(self):
+        self.assertRegex(MAIN, r"peek: \{ w: \d+, h: 84 \}")
+        self.assertIn("['hidden', 'bubble', 'peek', 'panel'].includes(state)", MAIN)
+
+    def test_only_the_panel_takes_focus(self):
+        self.assertIn("if (state === 'panel') { win.show(); win.focus(); } else win.showInactive();", MAIN)
+
+    def test_the_bubble_never_uses_the_rough_day_wording(self):
+        line = next(l for l in BUDDY_PAGE.splitlines() if "showPeek(tr(" in l).split("//")[0]   # code, not the comment
+        self.assertNotIn("rough", line)
+        self.assertIn("b_bubble_daily", line)
+        self.assertIn("b_n_normal", line)
+
+    def test_opening_the_panel_clears_the_bubble(self):
+        open_fn = BUDDY_PAGE.split("function openPanel(which)", 1)[1].split("function closePanel", 1)[0]
+        self.assertIn("clearPeek()", open_fn)
+
+    def test_the_bubble_goes_away_by_itself(self):
+        self.assertIn("setTimeout(hidePeek, 25000)", BUDDY_PAGE)
+
+
 if __name__ == "__main__":
     unittest.main()

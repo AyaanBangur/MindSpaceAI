@@ -28,6 +28,17 @@
   .orb svg{width:54px; height:54px;}
   .orb .dot{position:absolute; top:2px; right:2px; width:14px; height:14px; border-radius:50%; background:#F2994A; border:2px solid #fff;}
   .orb.nudge{animation:wiggle 1.2s ease-in-out 3;}
+
+  /* ---- the greeting bubble next to the face (shown for a check-in; it never says anything about mood) */
+  .peek{
+    position:fixed; right:88px; bottom:22px; max-width:250px; display:flex; align-items:flex-start; gap:2px;
+    background:#fff; border:1px solid var(--line); border-radius:16px 16px 4px 16px; padding:7px 7px 7px 14px;
+    box-shadow:0 8px 24px -8px rgba(31,59,62,.45);
+  }
+  .peek-t{background:none; border:0; padding:3px 0; text-align:left; cursor:pointer; font-size:14px; font-weight:600; line-height:1.35; color:var(--sand);}
+  .peek-t:hover{color:var(--amber-deep);} .peek-t:focus-visible, .peek-x:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:8px;}
+  .peek-x{background:none; border:0; border-radius:50%; width:22px; height:22px; flex:none; cursor:pointer; color:var(--sand-dim); font-size:17px; line-height:1;}
+  .peek-x:hover{background:var(--night);}
   @keyframes wiggle{0%,100%{transform:rotate(0);} 25%{transform:rotate(-8deg);} 75%{transform:rotate(8deg);}}
 
   /* ---- the panel */
@@ -39,6 +50,8 @@
   body.desktop .panel{inset:0; right:0; bottom:0; width:auto; height:auto; max-width:none; border-radius:18px;}
   body.desktop .orb{inset:auto; right:auto; bottom:auto; left:4px; top:4px;}
   body.desktop.expanded .orb{display:none;}
+  body.desktop .peek{right:88px; bottom:auto; top:50%; transform:translateY(-50%);}   /* the window is wider while peeking: the face stays put, the bubble sits to its left */
+  body.desktop.peeking .orb{left:auto; right:16px;}
   .ph{display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--grad); color:#fff; flex:none;}
   .ph svg{width:34px; height:34px; background:#fff; border-radius:50%; padding:2px;}
   .ph-t{flex:1; min-width:0;} .ph-t strong{display:block; font-size:15px;} .ph-t small{opacity:.9; font-size:12px;}
@@ -116,6 +129,8 @@
   </div>
 </section>
 
+<div class="peek" id="peek" role="status" hidden><button class="peek-t" id="peek-t" type="button"></button><button class="peek-x" id="peek-x" type="button">×</button></div>
+
 <button class="orb" id="orb" type="button"><span id="orb-av"></span><i class="dot" id="orb-dot" hidden></i></button>
 
 <script src="assets/guides.js"></script>
@@ -155,6 +170,7 @@
   $('ph-av').innerHTML = window.MindspaceAvatar.render(sol, 34, { bob: false });
   $('ph-sub').textContent = tr('b_sub');
   $('orb').setAttribute('aria-label', tr('b_orb'));
+  $('peek-x').title = tr('b_peek_x'); $('peek-x').setAttribute('aria-label', tr('b_peek_x'));
   $('b-min').textContent = '–'; $('b-min').title = $('b-min').ariaLabel = tr('b_min'); $('b-min').setAttribute('aria-label', tr('b_min'));
   $('b-set').title = tr('b_settings'); $('b-set').setAttribute('aria-label', tr('b_settings'));
   $('b-new').title = tr('b_new'); $('b-new').setAttribute('aria-label', tr('b_new'));
@@ -191,6 +207,7 @@
   // 'auto' is what a click on the face means: sign in, finish setup, answer a waiting check-in, or the menu.
   function openPanel(which) {
     if (which === 'auto') which = !signedIn || offline ? null : !settings.setup ? 'setup' : pendingCheckin ? 'chat-fresh' : 'menu';
+    clearPeek();
     if (pendingCheckin && signedIn && !offline) { pendingCheckin = false; state = S.afterDaily(state, Date.now()); saveState(); }
     panelOpen = true;
     document.body.classList.replace('collapsed', 'expanded');
@@ -309,14 +326,29 @@
 
   // ---------------------------------------------------------------- check-ins
   // A quiet system notification: just hello, never anything about what was talked about.
+  // The greeting bubble: neutral words only (it is on the screen where others can see it), gone after 25 s
+  // or on dismiss. The dot stays, so the face can still be clicked later.
+  let peekTimer = 0;
+  function clearPeek() { clearTimeout(peekTimer); peekTimer = 0; $('peek').hidden = true; document.body.classList.remove('peeking'); }
+  function hidePeek() { const was = !$('peek').hidden; clearPeek(); if (was && !panelOpen && host) host.setState('bubble'); }
+  function showPeek(text) {
+    if (panelOpen) return;
+    $('peek-t').textContent = text; $('peek').hidden = false; document.body.classList.add('peeking');
+    if (host) host.setState('peek');
+    clearTimeout(peekTimer); peekTimer = setTimeout(hidePeek, 25000);
+  }
+  $('peek-t').addEventListener('click', () => openPanel('auto'));
+  $('peek-x').addEventListener('click', hidePeek);
+
   function attention() {
     $('orb-dot').hidden = false;
     $('orb').classList.remove('nudge'); void $('orb').offsetWidth; $('orb').classList.add('nudge');
   }
-  function notify(rough) {
+  function notify(rough, daily) {
     attention();
+    showPeek(tr(daily ? 'b_bubble_daily' : 'b_n_normal'));   // never the "rough" wording: that stays out of sight on screen
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-    const n = new Notification(tr('b_n_title'), { body: tr(rough ? 'b_n_rough' : 'b_n_normal'), silent: true, tag: 'mindspace-buddy' });
+    const n = new Notification(tr('b_n_title'), { body: tr(daily ? 'b_bubble_daily' : rough ? 'b_n_rough' : 'b_n_normal'), silent: true, tag: 'mindspace-buddy' });
     n.onclick = () => { n.close(); openPanel('auto'); };
     return true;
   }
@@ -343,7 +375,7 @@
       const moods = await A.listMoods(2);
       if (moods === null) { await refreshUser(); return; }
       const r = S.decide({ now, settings, state, moods, trigger, panelOpen });
-      if (r.action === 'daily') { if (!pendingCheckin) { pendingCheckin = true; notify(false); } }
+      if (r.action === 'daily') { if (!pendingCheckin) { pendingCheckin = true; notify(false, true); } }
       else if (r.action === 'nudge') { notify(r.rough); state = S.afterNudge(state, now); saveState(); }
       else if (trigger === 'launch' && r.reason === 'already-checked-in') { state = S.afterDaily(state, now); saveState(); }
     } finally { busy = false; }

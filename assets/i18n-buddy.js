@@ -75,6 +75,8 @@
     },
 
     b_n_title: { en: 'Sol', es: 'Sol' },
+    b_bubble_daily: { en: 'Hey, how are you doing today?', es: 'Hola, ¿cómo estás hoy?' },
+    b_peek_x: { en: 'Dismiss', es: 'Cerrar' },
     b_n_normal: { en: 'Hey, just checking in. How’s your day going?', es: 'Hola, solo paso a saludar. ¿Cómo va tu día?' },
     b_n_rough: { en: 'Thinking of you. Want to talk, or just tap how it’s going?', es: 'Pensando en ti. ¿Quieres hablar, o solo tocar cómo vas?' },
   };
