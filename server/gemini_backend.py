@@ -38,6 +38,7 @@ from prompts import (
     RISK_STATUS,
     SCOPE_CLASSIFIER_PROMPT,
     ScopeVerdict,
+    holding_reply,
     make_result,
     parse_risk_category,
     parse_scope_output,
@@ -55,6 +56,10 @@ GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 # Gemini model names are) — nothing else here assumes a specific model name.
 CLASSIFIER_MODEL = "gemini-3.5-flash-lite"
 REPLY_MODEL = "gemini-3.5-flash"
+# Used when the model above fails (Google returns 503 "high demand" for
+# minutes at a time, and each model has its own daily quota).
+CLASSIFIER_BACKUP_MODEL = "gemini-3.1-flash-lite"
+REPLY_BACKUP_MODELS = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite")
 
 
 def _headers() -> dict[str, str]:
@@ -143,34 +148,38 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
     if not GEMINI_API_KEY:
         return "error"
 
-    try:
-        context_messages = history[-6:] if isinstance(history, list) else []
-        context_text = "\n".join(
-            f"{'User' if m.get('role') == 'user' else 'Guide'}: {m.get('content')}"
-            for m in context_messages
-        )
-        content = (
-            f"Recent context:\n{context_text}\n\nLatest message to classify:\n{message}"
-            if context_text
-            else f"Latest message to classify:\n{message}"
-        )
+    context_messages = history[-6:] if isinstance(history, list) else []
+    context_text = "\n".join(
+        f"{'User' if m.get('role') == 'user' else 'Guide'}: {m.get('content')}"
+        for m in context_messages
+    )
+    content = (
+        f"Recent context:\n{context_text}\n\nLatest message to classify:\n{message}"
+        if context_text
+        else f"Latest message to classify:\n{message}"
+    )
 
-        async with httpx.AsyncClient(timeout=15) as client:
-            res = await client.post(
-                f"{GEMINI_BASE_URL}/{CLASSIFIER_MODEL}:generateContent",
-                headers=_headers(),
-                json={
-                    "system_instruction": {"parts": [{"text": RISK_CLASSIFIER_PROMPT}]},
-                    "contents": [{"role": "user", "parts": [{"text": content}]}],
-                    "generationConfig": {"maxOutputTokens": 512, "temperature": 0},
-                },
-            )
-    except Exception as exc:
-        log.warning("risk check failed (%s)", type(exc).__name__)
-        return "error"
-
-    if res.status_code != 200:
-        log.warning("risk check failed (http %s)", res.status_code)
+    # The backup is tried only when a call FAILS. An answer that arrives but is
+    # empty or unreadable is not retried: it fails closed below.
+    for model in (CLASSIFIER_MODEL, CLASSIFIER_BACKUP_MODEL):
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                res = await client.post(
+                    f"{GEMINI_BASE_URL}/{model}:generateContent",
+                    headers=_headers(),
+                    json={
+                        "system_instruction": {"parts": [{"text": RISK_CLASSIFIER_PROMPT}]},
+                        "contents": [{"role": "user", "parts": [{"text": content}]}],
+                        "generationConfig": {"maxOutputTokens": 512, "temperature": 0},
+                    },
+                )
+        except Exception as exc:
+            log.warning("risk check failed (%s) [%s]", type(exc).__name__, model)
+            continue
+        if res.status_code == 200:
+            break
+        log.warning("risk check failed (http %s) [%s]", res.status_code, model)
+    else:
         return "error"
 
     try:
@@ -201,33 +210,41 @@ async def send_to_guide_gemini(guide_id: str, lang: str, history: list[dict[str,
     if scope_category != "in_scope":
         return make_result("out_of_scope", scope_redirect_message(scope_category, lang))
 
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            res = await client.post(
-                f"{GEMINI_BASE_URL}/{REPLY_MODEL}:generateContent",
-                headers=_headers(),
-                json={
-                    "system_instruction": {"parts": [{"text": system_prompt(guide_id, lang or "en")}]},
-                    "contents": [*_history_to_contents(history), {"role": "user", "parts": [{"text": message}]}],
-                    "generationConfig": {"maxOutputTokens": 600, "thinkingConfig": {"thinkingBudget": 0}},
-                },
-            )
-    except Exception as exc:
-        log.warning("reply failed (%s)", type(exc).__name__)
-        return make_result("unavailable")
+    contents = [*_history_to_contents(history), {"role": "user", "parts": [{"text": message}]}]
+    prompt = system_prompt(guide_id, lang or "en")
+    for model in (REPLY_MODEL, *REPLY_BACKUP_MODELS):
+        # The lite backups reject thinkingBudget 0, so they get room to think.
+        config = ({"maxOutputTokens": 600, "thinkingConfig": {"thinkingBudget": 0}}
+                  if model == REPLY_MODEL else {"maxOutputTokens": 2048})
+        try:
+            # Short wait on the first model so an outage doesn't leave people watching dots.
+            async with httpx.AsyncClient(timeout=8 if model == REPLY_MODEL else 15) as client:
+                res = await client.post(
+                    f"{GEMINI_BASE_URL}/{model}:generateContent",
+                    headers=_headers(),
+                    json={
+                        "system_instruction": {"parts": [{"text": prompt}]},
+                        "contents": contents,
+                        "generationConfig": config,
+                    },
+                )
+        except Exception as exc:
+            log.warning("reply failed (%s) [%s]", type(exc).__name__, model)
+            continue
 
-    if res.status_code != 200:
-        log.warning("reply failed (http %s)", res.status_code)
-        return make_result("unavailable")
+        if res.status_code != 200:
+            log.warning("reply failed (http %s) [%s]", res.status_code, model)
+            continue
 
-    try:
-        body = res.json()
-        reply = _extract_text(body).strip()
-    except Exception:
-        body, reply = {}, ""
-    # Empty candidates (e.g. the provider's own filter blocked the reply)
-    # must never reach the user as a blank bubble.
-    if not reply:
-        log.warning("reply failed (empty output, finishReason=%s)", _finish_reason(body))
-        return make_result("unavailable")
-    return make_result("ok", reply)
+        try:
+            body = res.json()
+            reply = _extract_text(body).strip()
+        except Exception:
+            body, reply = {}, ""
+        # Empty candidates (e.g. the provider's own filter blocked the reply)
+        # must never reach the user as a blank bubble.
+        if reply:
+            return make_result("ok", reply)
+        log.warning("reply failed (empty output, finishReason=%s) [%s]", _finish_reason(body), model)
+
+    return make_result("ok", holding_reply(lang))

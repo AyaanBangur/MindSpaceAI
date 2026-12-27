@@ -30,6 +30,7 @@ from prompts import (
     RISK_STATUS,
     SCOPE_CLASSIFIER_PROMPT,
     ScopeVerdict,
+    holding_reply,
     make_result,
     parse_risk_category,
     parse_scope_output,
@@ -48,6 +49,8 @@ ANTHROPIC_VERSION = "2023-06-01"
 # model name.
 CLASSIFIER_MODEL = "claude-haiku-4-5-20251001"
 REPLY_MODEL = "claude-sonnet-4-6"
+# Tried in turn when a reply call fails: one retry, then the fast model.
+REPLY_ATTEMPTS = (REPLY_MODEL, REPLY_MODEL, CLASSIFIER_MODEL)
 
 
 async def classify_scope(message: str) -> ScopeVerdict:
@@ -110,40 +113,44 @@ async def assess_risk(message: str, history: list[dict[str, Any]]) -> str:
     if not ANTHROPIC_API_KEY:
         return "error"
 
-    try:
-        context_messages = history[-6:] if isinstance(history, list) else []
-        context_text = "\n".join(
-            f"{'User' if m.get('role') == 'user' else 'Guide'}: {m.get('content')}"
-            for m in context_messages
-        )
-        content = (
-            f"Recent context:\n{context_text}\n\nLatest message to classify:\n{message}"
-            if context_text
-            else f"Latest message to classify:\n{message}"
-        )
+    context_messages = history[-6:] if isinstance(history, list) else []
+    context_text = "\n".join(
+        f"{'User' if m.get('role') == 'user' else 'Guide'}: {m.get('content')}"
+        for m in context_messages
+    )
+    content = (
+        f"Recent context:\n{context_text}\n\nLatest message to classify:\n{message}"
+        if context_text
+        else f"Latest message to classify:\n{message}"
+    )
 
-        async with httpx.AsyncClient(timeout=15) as client:
-            res = await client.post(
-                ANTHROPIC_URL,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-api-key": ANTHROPIC_API_KEY,
-                    "anthropic-version": ANTHROPIC_VERSION,
-                },
-                json={
-                    "model": CLASSIFIER_MODEL,
-                    "max_tokens": 40,
-                    "temperature": 0,
-                    "system": RISK_CLASSIFIER_PROMPT,
-                    "messages": [{"role": "user", "content": content}],
-                },
-            )
-    except Exception as exc:
-        log.warning("risk check failed (%s)", type(exc).__name__)
-        return "error"
-
-    if res.status_code != 200:
+    # One retry when the call FAILS; an empty or unreadable answer is not
+    # retried, it fails closed below.
+    for _ in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                res = await client.post(
+                    ANTHROPIC_URL,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-api-key": ANTHROPIC_API_KEY or "",
+                        "anthropic-version": ANTHROPIC_VERSION,
+                    },
+                    json={
+                        "model": CLASSIFIER_MODEL,
+                        "max_tokens": 40,
+                        "temperature": 0,
+                        "system": RISK_CLASSIFIER_PROMPT,
+                        "messages": [{"role": "user", "content": content}],
+                    },
+                )
+        except Exception as exc:
+            log.warning("risk check failed (%s)", type(exc).__name__)
+            continue
+        if res.status_code == 200:
+            break
         log.warning("risk check failed (http %s)", res.status_code)
+    else:
         return "error"
 
     try:
@@ -178,36 +185,39 @@ async def send_to_guide_live(guide_id: str, lang: str, history: list[dict[str, A
     if scope_category != "in_scope":
         return make_result("out_of_scope", scope_redirect_message(scope_category, lang))
 
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            res = await client.post(
-                ANTHROPIC_URL,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-api-key": ANTHROPIC_API_KEY or "",
-                    "anthropic-version": ANTHROPIC_VERSION,
-                },
-                json={
-                    "model": REPLY_MODEL,
-                    "max_tokens": 300,
-                    "system": system_prompt(guide_id, lang or "en"),
-                    "messages": [*(history or []), {"role": "user", "content": message}],
-                },
-            )
-    except Exception as exc:
-        log.warning("reply failed (%s)", type(exc).__name__)
-        return make_result("unavailable")
+    for model in REPLY_ATTEMPTS:
+        try:
+            async with httpx.AsyncClient(timeout=20) as client:
+                res = await client.post(
+                    ANTHROPIC_URL,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-api-key": ANTHROPIC_API_KEY or "",
+                        "anthropic-version": ANTHROPIC_VERSION,
+                    },
+                    json={
+                        "model": model,
+                        "max_tokens": 300,
+                        "system": system_prompt(guide_id, lang or "en"),
+                        "messages": [*(history or []), {"role": "user", "content": message}],
+                    },
+                )
+        except Exception as exc:
+            log.warning("reply failed (%s) [%s]", type(exc).__name__, model)
+            continue
 
-    if res.status_code != 200:
-        log.warning("reply failed (http %s)", res.status_code)
-        return make_result("unavailable")
+        if res.status_code != 200:
+            log.warning("reply failed (http %s) [%s]", res.status_code, model)
+            continue
 
-    try:
-        data = res.json()
-        reply = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "").strip()
-    except Exception:
-        data, reply = {}, ""
-    if not reply:
-        log.warning("reply failed (empty output, stop_reason=%s)", data.get("stop_reason", "none") if isinstance(data, dict) else "none")
-        return make_result("unavailable")
-    return make_result("ok", reply)
+        try:
+            data = res.json()
+            reply = next((b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"), "").strip()
+        except Exception:
+            data, reply = {}, ""
+        if reply:
+            return make_result("ok", reply)
+        log.warning("reply failed (empty output, stop_reason=%s) [%s]",
+                    data.get("stop_reason", "none") if isinstance(data, dict) else "none", model)
+
+    return make_result("ok", holding_reply(lang))

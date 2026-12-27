@@ -23,6 +23,7 @@
     en: {
       close: 'Close', done: 'Done', skip: 'Skip', next: 'Next', again: 'Again', start: 'Start', stop: 'Stop',
       talk_about_it: 'Talk about it', try_tool: 'Try a tool', share: 'Share with {name}', clear: 'Clear', sent: 'Sent',
+      type_own: 'Type it out',
       menu_title: 'What would help right now?',
       tools_all: 'Tools',
       tiles: {
@@ -311,6 +312,7 @@
   });
   Object.assign(S.es, {
     op_label: '¿Cómo estás hoy?',
+    type_own: 'Escribirlo',
     op_say: ['Muy mal.', 'No muy bien.', 'Normal.', 'Bastante bien.', '¡Muy bien!'],
     op_bot: [
       'Siento que haya sido tan difícil, y me alegra que lo digas. ¿Qué ha pasado? Puedes escribirlo, o tocar una opción si te resulta más fácil.',
@@ -1144,6 +1146,11 @@
       btn.addEventListener('click', showTools);
     }
 
+    // Always last in a row of preset replies: opens the big message box.
+    function typeChip() {
+      return h('button', { class: 'qchip type-own', type: 'button', onclick: () => opts.expandInput() }, '✍️ ' + tr('type_own'));
+    }
+
     function clearFollowups() {
       thread.querySelectorAll('.followups, .suggest').forEach((n) => n.remove());
     }
@@ -1170,7 +1177,7 @@
       opts.localTurn(get('op_say')[score - 1], get('op_bot')[score - 1]);
       const starters = get('op_chips')[score <= 2 ? 'low' : score === 3 ? 'mid' : 'good'];
       const rows = [h('div', { class: 'followups', role: 'group' },
-        ...starters.map(([label, text]) => h('button', { class: 'qchip', type: 'button', onclick: () => { if (say(text)) clearFollowups(); } }, label)))];
+        ...starters.map(([label, text]) => h('button', { class: 'qchip', type: 'button', onclick: () => { if (say(text)) clearFollowups(); } }, label)), typeChip())];
       if (score === 1) {
         rows.push(h('div', { class: 'followups' },
           h('span', { class: 'tnote' }, tr('ci_help')),
@@ -1190,7 +1197,7 @@
     function followups() {
       clearFollowups();
       const row = h('div', { class: 'followups', role: 'group' },
-        ...get('fu').map(([label, text]) => h('button', { class: 'qchip', type: 'button', onclick: () => { if (say(text)) clearFollowups(); } }, label)));
+        ...get('fu').map(([label, text]) => h('button', { class: 'qchip', type: 'button', onclick: () => { if (say(text)) clearFollowups(); } }, label)), typeChip());
       thread.append(row);
       return row;
     }

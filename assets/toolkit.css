@@ -207,3 +207,4 @@
 a.qchip{text-decoration:none; display:inline-block;}
 .suggest.opening .qchip.mood{font-size:14px; padding:8px 14px;}
 .followups .tnote{margin:0; align-self:center;}
+.qchip.type-own{border-color:var(--amber); color:var(--amber-deep);}

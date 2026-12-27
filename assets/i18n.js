@@ -105,6 +105,9 @@
     // ---------------- chat.html ----------------
     composer_placeholder: { en: 'Type anything. Nothing is saved.', es: 'Escribe lo que sea. Nada se guarda.', fr: 'Écrivez ce que vous voulez. Rien n’est enregistré.', hi: 'कुछ भी लिखें। कुछ भी सहेजा नहीं जाता।', zh: '写下任何内容，不会被保存。' },
     composer_note: { en: 'Anonymous · nothing saved · not a replacement for 988 or a real person', es: 'Anónimo · nada se guarda · no reemplaza al 988 ni a una persona real', fr: 'Anonyme · rien n’est enregistré · ne remplace pas le 988 ni une vraie personne', hi: 'गुमनाम · कुछ भी सहेजा नहीं जाता · 988 या किसी वास्तविक व्यक्ति का विकल्प नहीं', zh: '匿名 · 不保存任何内容 · 不能替代 988 或真人' },
+    expand_input: { en: 'Make the box bigger', es: 'Agrandar el cuadro', fr: 'Agrandir la zone', hi: 'बॉक्स बड़ा करें', zh: '放大输入框' },
+    collapse_input: { en: 'Make the box smaller', es: 'Reducir el cuadro', fr: 'Réduire la zone', hi: 'बॉक्स छोटा करें', zh: '缩小输入框' },
+    composer_placeholder_long: { en: 'Take your time, say as much as you like. Tap ↑ to send.', es: 'Tómate tu tiempo y cuenta lo que quieras. Toca ↑ para enviar.', fr: 'Prenez votre temps, dites tout ce que vous voulez. Touchez ↑ pour envoyer.', hi: 'आराम से, जितना चाहें लिखें। भेजने के लिए ↑ दबाएँ।', zh: '慢慢说，想写多少都可以。点 ↑ 发送。' },
     mute_title: { en: 'Mute voice', es: 'Silenciar voz', fr: 'Couper la voix', hi: 'आवाज़ म्यूट करें', zh: '静音语音' },
     unmute_title: { en: 'Unmute voice', es: 'Activar voz', fr: 'Réactiver la voix', hi: 'आवाज़ अनम्यूट करें', zh: '取消静音' },
     mic_start_title: { en: 'Speak instead of typing', es: 'Hablar en lugar de escribir', fr: 'Parler au lieu d’écrire', hi: 'लिखने के बजाय बोलें', zh: '说话代替打字' },

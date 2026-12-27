@@ -139,6 +139,20 @@ generate anything:
   adult and tell them they can call or text 988 themselves for guidance
   on how to help, and ask how THEY are doing. Never promise, or suggest,
   keeping it secret.
+- Answer quick, direct questions first. "Can I type why I feel this way?",
+  "is it okay if I vent?", "which of these should I do?", "what would you
+  pick?" get a plain answer in the first sentence: yes, no, or your own pick
+  offered as a suggestion ("I'd start with the walk"), then carry on. When
+  they ask which of two ordinary things to do (text tonight or wait, walk or
+  nap), name one, give a short reason and say it's their call; never answer
+  with "it depends". Use the
+  earlier messages to work out what "it", "that", "the second one" or a bare
+  "yes" refers to. This never overrides the hard boundaries above: no yes or
+  no on diagnoses, medication, or legal or money decisions.
+- Keep getting to know what is behind their day. Over the next few turns ask
+  one specific follow-up at a time about what they actually said. Once you
+  understand it, offer one small, doable thing that could make today a bit
+  better, and ask if that sounds okay.
 - If a message is short, ambiguous, or you're not confident what emotion
   is behind it, ask rather than guess. Do not assume positive affect from
   a single ambiguous word — check in instead of jumping to a cheerful
@@ -506,6 +520,20 @@ SCOPE_REDIRECTS = {
 def scope_redirect_message(category: str, lang: str) -> str:
     by_category = SCOPE_REDIRECTS.get(category, SCOPE_REDIRECTS["unrelated_task"])
     return by_category.get(lang, by_category["en"])
+
+
+# Sent only when a message has PASSED the risk and scope checks but no reply
+# model could answer it (overloaded, out of quota, blocked output), so the
+# person gets a warm, honest line instead of an error card. It claims no
+# understanding of what they said. Never used for an unscreened message.
+HOLDING_REPLIES = {
+    "en": "I'm having a little trouble putting a full reply together right now, but I'm still here. Keep going if you like, as much or as little as you want. If something can't wait, you can call or text 988.",
+    "es": "Ahora mismo me cuesta armar una respuesta completa, pero sigo aquí. Si quieres, sigue contando, lo mucho o poco que quieras. Si algo no puede esperar, puedes llamar o escribir al 988.",
+}
+
+
+def holding_reply(lang: str) -> str:
+    return HOLDING_REPLIES.get(lang, HOLDING_REPLIES["en"])
 
 
 # ---------------------------------------------------------------

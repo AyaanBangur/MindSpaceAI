@@ -253,7 +253,8 @@ class FailureLogs(unittest.IsolatedAsyncioTestCase):
                 with self.subTest(provider=provider, sim=sim):
                     with self.assertLogs("uvicorn.error", level="WARNING") as logs, simulate(provider, sim):
                         result = await run_pipeline(provider, "en", [], f"not doing great, {secret}")
-                    self.assertEqual(result["status"], "unavailable")
+                    # a failed reply ends in the holding reply; an unscreened message is never answered
+                    self.assertEqual(result["status"], "ok" if "reply" in sim else "unavailable")
                     text = "\n".join(logs.output)
                     self.assertIn(expected, text)
                     self.assertNotIn(secret, text)
